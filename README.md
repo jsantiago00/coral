@@ -2,7 +2,7 @@
 
 Armá arreglos vocales y corales **jugando**, sin saber mucho de partituras.
 
-👉 **Probala:** https://jsantiago00.github.io/coral/
+👉 **Probala:** https://santiagososa.com.ar/coral/
 
 - Pentagramas para 2 a 4 voces (SATB, SAB, SA, TB…), en 4 pentagramas o en sistema de piano.
 - Tocá el pentagrama para poner notas; arrastralas y escuchá el acorde completo.
