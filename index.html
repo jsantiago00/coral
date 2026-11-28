@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Coralito · arreglos corales</title>
+<title>Coral · arreglos corales</title>
 <meta name="description" content="Armá arreglos vocales y corales jugando: poné notas, escuchá el coro y recibí consejos de armonía.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B6%3C/text%3E%3C/svg%3E">
 <style>
@@ -78,7 +78,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 
 .practice{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .practice .lbl{width:100%;font-size:13px;color:var(--muted)}
 #warnList{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
-.warn-item{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.35;padding:8px;border-radius:10px;background:var(--bg);border:1px solid transparent;min-height:0}
+.warn-item{flex:0 0 auto;display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.35;padding:8px;border-radius:10px;background:var(--bg);border:1px solid transparent;min-height:0}
 .warn-item:hover{border-color:var(--line)}
 .wdot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:4px}
 .sev-hi{background:var(--warn-hi)} .sev-mid{background:var(--warn-mid)} .sev-lo{background:var(--warn-lo)}
@@ -121,7 +121,7 @@ table.keys td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align
 fieldset{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 12px}
 legend{font-weight:700;padding:0 4px}
 .checks{display:flex;flex-direction:column;gap:4px}
-#toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 30px);transform:translateX(-50%);background:#25221e;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:calc(100vw - 32px);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .25s;opacity:0;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--tb-h) + 92px);transform:translateX(-50%);background:#25221e;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:calc(100vw - 32px);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .25s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 @media (max-width:600px){
   header.top{padding:8px 12px}
@@ -135,6 +135,18 @@ legend{font-weight:700;padding:0 4px}
   .bar .group{gap:4px}
 }
 .mobile-only{display:none}
+/* --- barra de selección --- */
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tb-h) + 14px + env(safe-area-inset-bottom));z-index:16;
+  display:flex;align-items:center;gap:4px;background:#2b2140;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+.selbar button{background:transparent;border:0;color:#fff;min-height:36px;padding:4px 8px;white-space:nowrap;font-weight:600}
+.selbar button:hover{background:rgba(255,255,255,.12)}
+.selbar button:disabled{opacity:.35}
+.selbar .info{font-size:12px;opacity:.8;padding:0 6px;white-space:nowrap}
+.selbar .tsep{background:rgba(255,255,255,.25);height:24px}
+.vrow{display:grid;grid-template-columns:14px 1fr auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.vrow b{white-space:nowrap}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 @media (max-width:600px){ .mobile-only{display:inline-flex} }
 </style>
 </head>
@@ -143,7 +155,7 @@ legend{font-weight:700;padding:0 4px}
      2. ESTRUCTURA HTML
      ========================================================= -->
 <header class="top">
-  <div class="brand">🎶 <b>Coral<span>ito</span></b></div>
+  <div class="brand">🎶 <b>Coral</b></div>
   <input id="title" type="text" aria-label="Título del arreglo" maxlength="80">
   <div class="actions">
     <button id="btnMine" title="Mis arreglos">📂 <span class="tx">Mis arreglos</span></button>
@@ -153,7 +165,7 @@ legend{font-weight:700;padding:0 4px}
       <div class="menu-pop hidden" id="exportMenu">
         <button data-exp="midi">🎹 Descargar MIDI (.mid)</button>
         <button data-exp="xml">🎼 Descargar MusicXML</button>
-        <button data-exp="json">💾 Descargar archivo Coralito (.json)</button>
+        <button data-exp="json">💾 Descargar archivo Coral (.json)</button>
         <button data-exp="import">📥 Importar archivo .json…</button>
       </div>
     </div>
@@ -193,7 +205,8 @@ legend{font-weight:700;padding:0 4px}
       <select id="presetSel">
         <option value="SATB">4 · SATB</option><option value="SAB">3 · SAB</option><option value="SAT">3 · SAT</option>
         <option value="SA">2 · Soprano + Contralto</option><option value="TB">2 · Tenor + Bajo</option><option value="SB">2 · Soprano + Bajo</option>
-      </select></div>
+        <option value="custom" disabled>✏️ Personalizado</option>
+      </select><button id="btnVoices" title="Agregar, quitar, cambiar u ordenar voces">✏️ Editar voces</button></div>
     <div class="group"><span class="lbl">Vista</span>
       <div class="seg" id="viewSeg"><button data-view="satb" title="Un pentagrama por voz">4 pentagramas</button><button data-view="piano" title="Sistema de 2 pentagramas (piano reducido)">2 (piano)</button></div></div>
     <div class="group">
@@ -248,11 +261,27 @@ legend{font-weight:700;padding:0 4px}
     <button data-acc="0" title="Becuadro (tecla =)">♮</button>
   </div>
   <div class="tsep"></div>
+  <button id="btnSelMode" title="Seleccionar: arrastrá sobre las notas para elegirlas (en compu también Mayús+arrastrar). Tocar un nº de compás lo selecciona entero.">⬚ <small>elegir</small></button>
+  <button id="btnPaste" title="Pegar lo copiado (Ctrl+V)">📋</button>
   <button id="btnErase" title="Goma: tocá una nota para borrarla (Supr borra la seleccionada)">🧽</button>
   <button id="btnUndo" title="Deshacer (Ctrl+Z)">↶</button>
   <button id="btnRedo" title="Rehacer (Ctrl+Y)">↷</button>
 </nav>
 
+<div id="selBar" class="selbar hidden" role="toolbar" aria-label="Selección">
+  <span class="info" id="selInfo"></span>
+  <button data-sa="copy" title="Copiar (Ctrl+C)">⧉ Copiar</button>
+  <button data-sa="cut" title="Cortar (Ctrl+X)">✂ Cortar</button>
+  <button data-sa="paste" title="Pegar acá lo copiado (Ctrl+V)">📋 Pegar</button>
+  <button data-sa="del" title="Borrar (Supr)">🗑</button>
+  <span class="tsep"></span>
+  <button data-sa="left" title="Mover antes (Mayús+←)">◀</button>
+  <button data-sa="right" title="Mover después (Mayús+→)">▶</button>
+  <button data-sa="up" title="Subir un semitono (↑)">↑</button>
+  <button data-sa="down" title="Bajar un semitono (↓)">↓</button>
+  <button data-sa="loop" title="Repetir estos compases">🔁</button>
+  <button data-sa="close" title="Quitar selección (Esc)">✕</button>
+</div>
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
@@ -280,6 +309,17 @@ const VOICE_TYPES = {
 const PRESETS = {SATB:['S','A','T','B'], SAB:['S','A','B'], SAT:['S','A','T'], SA:['S','A'], TB:['T','B'], SB:['S','B']};
 const TIME_SIGS = {'2/4':[2,4],'3/4':[3,4],'4/4':[4,4],'6/8':[6,8]};
 const SEV_COLOR = {hi:'#e03131', mid:'#f76707', lo:'#e8a400'};
+const MAX_VOICES = 6;
+// tonos para cuando hay más de una voz del mismo tipo (ej: Contralto 1 y 2)
+const VARIANTS = {S:['#d6336c','#a61e4d','#e64980'], A:['#e8590c','#a84300','#f08c00'], T:['#2f9e44','#1b6e2e','#40c057'], B:['#1971c2','#0b4f8a','#4dabf7']};
+// datos de dibujo/sonido de la voz i (nombre numerado si hay repetidas)
+function vinfo(i, voices){
+  voices = voices || song.voices;
+  const v = voices[i], base = VOICE_TYPES[v.t];
+  const same = voices.map((x, j) => x.t === v.t ? j : -1).filter(j => j >= 0), k = same.indexOf(i), n = same.length;
+  return {name:n > 1 ? base.name + ' ' + (k + 1) : base.name, short:n > 1 ? base.short + (k + 1) : base.short, color:VARIANTS[v.t][k % 3],
+    clef:base.clef, fmt:base.fmt, pan:Math.max(-0.8, Math.min(0.8, base.pan + (k - (n - 1) / 2) * 0.25))};
+}
 
 /* =========================================================
    4. UTILIDADES DE ALTURA (diatónico + alteración)
@@ -330,6 +370,8 @@ let song = null;
 const state = {
   sel:null,               // {v, m, start}
   selByInput:false,       // la selección viene de escribir una nota (no se re-edita con duraciones)
+  range:null,             // selección de varias notas: {v0, v1, a, b} (voces inclusive, ticks absolutos [a, b))
+  selMode:false,          // herramienta "elegir" (arrastrar para seleccionar)
   cursor:{v:0, m:0, t:0}, // cursor de entrada por teclado
   activeVoice:0, dur:12, dot:false, restMode:false, armedAcc:null, eraser:false,
   currentId:null, popupKey:null,
@@ -345,6 +387,9 @@ const largestRep = x => DURS.find(d => d <= x) || 3;
 function decomposeRest(start, len){
   const out = [], beat = beatTicks(); let t = start, rem = len;
   while (rem >= 3){
+    // primero completar hasta el próximo pulso, después silencios "redondos"
+    const toBeat = (beat - t % beat) % beat;
+    if (toBeat){ const d = BASE_DURS.find(x => x <= Math.min(rem, toBeat) && t % x === 0) || 3; out.push({dur:d, r:1}); t += d; rem -= d; continue; }
     let pick = DURS.find(d => d <= rem && t % Math.min(d, beat) === 0) || DURS.find(d => d <= rem && t % 3 === 0) || 3;
     out.push({dur:pick, r:1}); t += pick; rem -= pick;
   }
@@ -382,6 +427,57 @@ function writeEvent(v, m, start, dur, note){
 function findSeg(v, m, start){ return withStarts(song.parts[v][m]).find(s => s.start === start); }
 function segAt(v, m, t){ return withStarts(song.parts[v][m]).find(s => s.start <= t && t < s.end); }
 const noteKey = (v, m, start) => v + ':' + m + ':' + start;
+
+/* --- notas en tiempo absoluto (para copiar, pegar y mover a través de compases) --- */
+const totalTicks = () => nMeasures() * mt();
+function voiceNotes(v){
+  const L = mt(), out = [];
+  song.parts[v].forEach((list, m) => withStarts(list).forEach(s => { if (!s.r) out.push({s:m * L + s.start, e:m * L + s.end, d:s.d, a:s.a}); }));
+  return out;
+}
+// vuelve a escribir una voz entera a partir de notas absolutas; las que cruzan la barra se parten en dos
+function setVoiceNotes(v, notes){
+  const L = mt(), nm = nMeasures(), per = Array.from({length:nm}, () => []);
+  notes = notes.slice().sort((x, y) => x.s - y.s);
+  let last = 0;
+  for (const n of notes){
+    let s = Math.max(n.s, last, 0); const e = Math.min(n.e, nm * L);
+    while (e - s >= 3){
+      const m = Math.floor(s / L), ce = Math.min(e, (m + 1) * L);
+      let t = s;
+      while (ce - t >= 3){ const dur = largestRep(ce - t); per[m].push({start:t - m * L, dur, d:n.d, a:n.a}); t += dur; }
+      s = ce;
+    }
+    last = Math.max(last, e);
+  }
+  song.parts[v] = per.map(rebuild);
+}
+function cutOut(notes, a, b){
+  const out = [];
+  notes.forEach(n => {
+    if (n.e <= a || n.s >= b) out.push(n);
+    else { if (n.s < a) out.push(Object.assign({}, n, {e:a})); if (n.e > b) out.push(Object.assign({}, n, {s:b})); }
+  });
+  return out;
+}
+function ensureLength(T){ const L = mt(); while (nMeasures() * L < T) song.parts.forEach(p => p.push(emptyMeasure())); }
+function copyRange(r){
+  const voices = [];
+  for (let v = r.v0; v <= r.v1; v++)
+    voices.push(voiceNotes(v).filter(n => n.e > r.a && n.s < r.b).map(n => ({s:Math.max(n.s, r.a) - r.a, e:Math.min(n.e, r.b) - r.a, d:n.d, a:n.a})));
+  return {len:r.b - r.a, voices};
+}
+function clearRange(r){ for (let v = r.v0; v <= r.v1; v++) setVoiceNotes(v, cutOut(voiceNotes(v), r.a, r.b)); }
+function pasteClip(clip, p, v0){
+  ensureLength(p + clip.len);
+  clip.voices.forEach((ns, i) => {
+    const v = v0 + i; if (v >= song.voices.length) return;
+    const keep = cutOut(voiceNotes(v), p, p + clip.len);
+    ns.forEach(n => keep.push({s:p + n.s, e:p + n.e, d:n.d, a:n.a}));
+    setVoiceNotes(v, keep);
+  });
+  return {v0, v1:Math.min(song.voices.length - 1, v0 + clip.voices.length - 1), a:p, b:p + clip.len};
+}
 
 function makeVoices(types){ return types.map(t => ({t, vol:0.8, mute:false, solo:false, range:VOICE_TYPES[t].range.slice()})); }
 function newSong(opts){
@@ -427,12 +523,12 @@ function deserialize(o){
   const s = {title:String(o.title || 'Arreglo'), fifths:Math.max(-7, Math.min(7, o.fifths | 0)), mode:o.mode === 'minor' ? 'minor' : 'major',
     ts:TIME_SIGS[(o.ts || [4,4]).join('/')] ? o.ts.slice() : [4,4], bpm:Math.max(30, Math.min(240, +o.bpm || 80)),
     vowel:['a','o','u','m'].includes(o.vowel) ? o.vowel : 'a', view:o.view === 'piano' ? 'piano' : 'satb', voices:[], parts:[]};
-  s.voices = o.voices.slice(0, 4).map(v => {
+  s.voices = o.voices.slice(0, MAX_VOICES).map(v => {
     const t = VOICE_TYPES[v.t] ? v.t : 'S';
     return {t, vol:Math.max(0, Math.min(1, v.vol != null ? +v.vol : 0.8)), mute:!!v.mute, solo:!!v.solo,
       range:Array.isArray(v.range) && v.range.length === 2 ? [v.range[0] | 0, v.range[1] | 0] : VOICE_TYPES[t].range.slice()};
   });
-  if (s.voices.length < 2) throw new Error('Se necesitan al menos 2 voces');
+  if (s.voices.length < 1) throw new Error('El arreglo no tiene voces');
   const prev = song; song = s;
   try {
     const nm = Math.max(1, Math.min(400, ...o.parts.map(p => p.length)));
@@ -457,8 +553,8 @@ function pushHistory(snap){ hist.undo.push(snap || snapshot()); if (hist.undo.le
 function applySnapshot(str){
   const mix = song.voices.map(v => ({t:v.t, vol:v.vol, mute:v.mute, solo:v.solo}));
   song = deserialize(JSON.parse(str));
-  song.voices.forEach(v => { const o = mix.find(x => x.t === v.t); if (o) Object.assign(v, {vol:o.vol, mute:o.mute, solo:o.solo}); });
-  state.sel = null; hidePopup();
+  if (mix.length === song.voices.length) song.voices.forEach((v, i) => Object.assign(v, {vol:mix[i].vol, mute:mix[i].mute, solo:mix[i].solo}));
+  state.sel = null; state.range = null; hidePopup();
   afterStructureChange();
 }
 function undo(){ if (!hist.undo.length) return; hist.redo.push(snapshot()); applySnapshot(hist.undo.pop()); updateUndoBtns(); toast('Deshecho'); }
@@ -534,7 +630,7 @@ function romanFor(rn, best, bassRel){
    8. ANÁLISIS DE CONDUCCIÓN DE VOCES (consejos)
    ========================================================= */
 let analysis = {chords:[], warnings:[], byNote:new Map()};
-function vname(i){ return VOICE_TYPES[song.voices[i].t].name; }
+function vname(i){ return vinfo(i).name; }
 function analyze(){
   const nv = song.voices.length, nm = nMeasures(), L = mt(), beat = beatTicks();
   const segs = song.voices.map((_, v) => song.parts[v].map(list => withStarts(list)));
@@ -790,7 +886,7 @@ function render(){
         out += `<g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="22" text-anchor="middle" fill="#2b2723"><text x="${tx}" y="${st.top + 18}">${song.ts[0]}</text><text x="${tx}" y="${st.top + 38}">${song.ts[1]}</text></g>`;
       }
       // etiqueta de voz
-      const lab = st.voices.map(v => `<tspan fill="${VOICE_TYPES[song.voices[v].t].color}">${VOICE_TYPES[song.voices[v].t].short}</tspan>`).join('<tspan fill="#aaa">·</tspan>');
+      const lab = st.voices.map(v => `<tspan fill="${vinfo(v).color}">${vinfo(v).short}</tspan>`).join('<tspan fill="#aaa">·</tspan>');
       out += `<text x="${LEFT - 6}" y="${st.top + 24}" font-size="12" font-weight="800" text-anchor="end">${lab}</text>`;
       staffZones.push({si, st, x0:LEFT + clefW, x1:xEnd, top:st.top, idx:i});
     });
@@ -850,13 +946,28 @@ function render(){
       warnOut += `<circle cx="${p.x}" cy="${p.y}" r="10.5" fill="${SEV_COLOR[sev]}" opacity=".16"/><circle cx="${p.x}" cy="${p.y}" r="10.5" fill="none" stroke="${SEV_COLOR[sev]}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
     }));
   }
+  // selección de varias notas
+  let selOut = '';
+  const R = state.range;
+  if (R){
+    const absX = (T, end) => { if (end && T % L === 0) return tickX(mLay[T / L - 1], L) - 2; const m = Math.floor(T / L); return tickX(mLay[m], T - m * L) - (end ? 9 : 0); };
+    systems.forEach(sys => {
+      const lo = Math.max(R.a, sys.ms[0] * L), hi = Math.min(R.b, (sys.ms[sys.ms.length - 1] + 1) * L);
+      if (lo >= hi) return;
+      const sts = sys.staves.filter(st => st.voices.some(v => v >= R.v0 && v <= R.v1));
+      if (!sts.length) return;
+      const x0 = absX(lo, false) - 10, x1 = Math.max(x0 + 14, absX(hi, true) + 4);
+      const y0 = sts[0].top - 18, y1 = sts[sts.length - 1].top + 58;
+      selOut += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="#6d4aff" opacity=".1"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="none" stroke="#6d4aff" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    });
+  }
   const H = y + 4;
   svg.setAttribute('viewBox', `0 0 ${f1(W)} ${f1(H)}`);
   svg.setAttribute('width', wrapW); svg.setAttribute('height', Math.round(H * Z));
-  svg.innerHTML = `<g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g>
+  svg.innerHTML = `<g id="selLayer">${selOut}</g><g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g><rect id="selBox" fill="#6d4aff" fill-opacity=".08" stroke="#6d4aff" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
     <line id="playCursor" x1="0" x2="0" y1="0" y2="0" stroke="#6d4aff" stroke-width="2.5" opacity=".75" visibility="hidden" stroke-linecap="round"/>`;
   layout = {systems, mLay, hitNotes, staffZones, mnums, addBtn, Z, W, H};
-  renderWarnList();
+  renderWarnList(); updateSelBar();
   if (state.popupKey) showPopupFor(state.popupKey, true);
 }
 const tickX = (ml, t) => ml.x + ml.padL + (t / mt()) * (ml.w - ml.padL - ml.padR);
@@ -883,7 +994,7 @@ function drawStaffNotes(st, sys, mLay, hitNotes){
       v1.forEach(e => { const o = v0.find(x => x.start === e.start); if (o && Math.abs(o.d - e.d) === 1) shift.set(e, 11); });
     }
     st.voices.forEach((v, vi) => {
-      const col = VOICE_TYPES[song.voices[v].t].color;
+      const col = vinfo(v).color;
       const segs = evs.filter(e => e.v === v);
       const allRest = segs.every(e => e.r);
       // agrupamiento de corcheas (barras) por pulso
@@ -960,7 +1071,7 @@ function drawGhost(target){
   const g = svg.querySelector('#ghost'); if (!g) return;
   if (!target){ g.innerHTML = ''; return; }
   const {st, d, x, v} = target;
-  const col = VOICE_TYPES[song.voices[v].t].color, y = staffY(st, d);
+  const col = vinfo(v).color, y = staffY(st, d);
   if (state.restMode || state.eraser){ g.innerHTML = state.eraser ? '' : `<g opacity=".4">${restSvg(curDur(), x, st.top, col, 0)}</g>`; return; }
   const a = state.armedAcc;
   g.innerHTML = `<g opacity=".42">${ledgerSvg(st, d, x, col)}${a != null ? accSvg(a, x - 14, y, col) : ''}${headSvg(curDur(), x, y, col)}</g>`;
@@ -1007,12 +1118,12 @@ function placementTarget(p){
   d = Math.max(bottom - 9, Math.min(bottom + 17, d));
   return {st:z.st, si:z.si, m, v, start, d, x:tickX(ml, start)};
 }
-let drag = null, tap = null;
+let drag = null, tap = null, box = null;
 svg.addEventListener('contextmenu', e => e.preventDefault());
 svg.addEventListener('touchstart', e => {
   if (!layout || e.touches.length !== 1) return;
   const t = e.touches[0], h = hitNote(svgPoint(t));
-  if (h) e.preventDefault(); // evitar scroll al arrastrar una nota
+  if (h || state.selMode) e.preventDefault(); // evitar scroll al arrastrar una nota o seleccionar
 }, {passive:false});
 svg.addEventListener('pointerdown', e => {
   if (!layout) return;
@@ -1021,6 +1132,13 @@ svg.addEventListener('pointerdown', e => {
   hideExportMenu();
   const mn = layout.mnums.find(r => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
   if (mn){ onMeasureNumber(mn.m, e.shiftKey); return; }
+  if (state.selMode || e.shiftKey){
+    const h0 = hitNote(p);
+    if (e.shiftKey && h0 && (state.sel || state.range)){ extendSelectionTo(h0); return; }
+    box = {p0:p, p1:p, id:e.pointerId};
+    try { svg.setPointerCapture(e.pointerId); } catch(_){}
+    hidePopup(); return;
+  }
   const ab = layout.addBtn;
   if (ab && p.x >= ab.x && p.x <= ab.x + ab.w && p.y >= ab.y && p.y <= ab.y + ab.h){ addMeasure(); return; }
   const h = hitNote(p);
@@ -1040,6 +1158,12 @@ svg.addEventListener('pointerdown', e => {
 svg.addEventListener('pointermove', e => {
   if (!layout) return;
   const p = svgPoint(e);
+  if (box && e.pointerId === box.id){
+    box.p1 = p;
+    const r = svg.querySelector('#selBox');
+    if (r){ r.setAttribute('x', Math.min(box.p0.x, p.x)); r.setAttribute('y', Math.min(box.p0.y, p.y)); r.setAttribute('width', Math.abs(p.x - box.p0.x)); r.setAttribute('height', Math.abs(p.y - box.p0.y)); r.setAttribute('visibility', 'visible'); }
+    return;
+  }
   if (drag && e.pointerId === drag.id){
     const steps = Math.round((drag.y0 - p.y) / 5);
     if (steps !== drag.steps){
@@ -1060,6 +1184,7 @@ svg.addEventListener('pointermove', e => {
 });
 svg.addEventListener('pointerleave', () => drawGhost(null));
 svg.addEventListener('pointerup', e => {
+  if (box && e.pointerId === box.id){ const b = box; box = null; finishBox(b.p0, b.p1); return; }
   if (drag && e.pointerId === drag.id){
     const d = drag; drag = null;
     if (d.steps !== 0){ pushHistory(d.snap); changed(); }
@@ -1073,12 +1198,13 @@ svg.addEventListener('pointerup', e => {
   }
 });
 svg.addEventListener('pointercancel', () => {
-  tap = null;
+  tap = null; if (box){ box = null; render(); }
   if (drag){ const d = drag; drag = null; if (d.steps !== 0){ pushHistory(d.snap); changed(); } }
 });
 
 function placeNote(t){
-  if (state.eraser){ return; }
+  if (state.eraser || state.selMode){ return; }
+  if (state.range){ setRange(null); }
   state.activeVoice = t.v; updateVoiceChips();
   let placedDur;
   edit(() => {
@@ -1094,6 +1220,7 @@ function placeNote(t){
   else { state.sel = null; render(); }
 }
 function selectNote(v, m, start, popup, byInput){
+  state.range = null;
   state.sel = {v, m, start}; state.selByInput = !!byInput; state.activeVoice = v; updateVoiceChips();
   const sg = findSeg(v, m, start); if (sg) advanceCursor(v, m, sg.end, true);
   render();
@@ -1109,12 +1236,149 @@ function deleteAt(v, m, start){
   if (state.sel && state.sel.v === v && state.sel.m === m && state.sel.start === start) state.sel = null;
   hidePopup(); render();
 }
+// tocar el número de un compás lo selecciona entero (todas las voces); Mayús+clic extiende
 function onMeasureNumber(m, extend){
-  if (extend && player.loop){ player.loopFrom = Math.min(player.loopFrom, m); player.loopTo = Math.max(player.loopTo, m); }
-  else if (player.loop && player.loopFrom === m && player.loopTo === m){ player.loop = false; }
-  else { player.loop = true; player.loopFrom = m; player.loopTo = m; }
-  syncTransportUI(); render();
-  toast(player.loop ? `Repitiendo compases ${player.loopFrom + 1}–${player.loopTo + 1} (Mayús+clic en otro número para extender)` : 'Repetición apagada');
+  const L = mt(), nv = song.voices.length, R = state.range;
+  if (extend && R) setRange({v0:0, v1:nv - 1, a:Math.min(R.a, m * L), b:Math.max(R.b, (m + 1) * L)});
+  else if (R && R.a === m * L && R.b === (m + 1) * L && R.v0 === 0 && R.v1 === nv - 1) setRange(null);
+  else setRange({v0:0, v1:nv - 1, a:m * L, b:(m + 1) * L});
+}
+function setRange(r){
+  state.range = r; if (r){ state.sel = null; state.selByInput = false; }
+  hidePopup(); render();
+}
+// convierte el rectángulo arrastrado en una selección
+function finishBox(p0, p1){
+  const x0 = Math.min(p0.x, p1.x), x1 = Math.max(p0.x, p1.x), y0 = Math.min(p0.y, p1.y), y1 = Math.max(p0.y, p1.y);
+  const L = mt();
+  if (x1 - x0 < 6 && y1 - y0 < 6){ // toque simple con la herramienta "elegir"
+    const h = hitNote(p0);
+    if (h){ const sg = findSeg(h.v, h.m, h.start); setRange({v0:h.v, v1:h.v, a:h.m * L + sg.start, b:h.m * L + sg.end}); return; }
+    const z = staffAt(p0);
+    if (z){
+      const m = layout.systems[z.si].ms.find(mm => { const ml = layout.mLay[mm]; return p0.x >= ml.x && p0.x < ml.x + ml.w; });
+      if (m != null){ setRange({v0:Math.min(...z.st.voices), v1:Math.max(...z.st.voices), a:m * L, b:(m + 1) * L}); return; }
+    }
+    setRange(null); return;
+  }
+  const inside = layout.hitNotes.filter(h => h.x >= x0 && h.x <= x1 && h.y >= y0 - 5 && h.y <= y1 + 5);
+  if (inside.length){
+    let a = 1e9, b = 0, v0 = 99, v1 = -1;
+    inside.forEach(h => { const sg = findSeg(h.v, h.m, h.start); a = Math.min(a, h.m * L + sg.start); b = Math.max(b, h.m * L + sg.end); v0 = Math.min(v0, h.v); v1 = Math.max(v1, h.v); });
+    setRange({v0, v1, a, b}); return;
+  }
+  // sin notas adentro: tomar los pentagramas y tiempos que cubre
+  const zs = layout.staffZones.filter(z => z.top + 40 >= y0 && z.top <= y1);
+  if (!zs.length){ setRange(null); return; }
+  const sys = layout.systems[zs[0].si], vs = zs.filter(z => z.si === zs[0].si).flatMap(z => z.st.voices), beat = beatTicks();
+  const tickAt = x => { for (const m of sys.ms){ const ml = layout.mLay[m]; if (x < ml.x + ml.w) return m * L + Math.max(0, Math.min(L, ((x - ml.x - ml.padL) / (ml.w - ml.padL - ml.padR)) * L)); } return (sys.ms[sys.ms.length - 1] + 1) * L; };
+  const a = Math.floor(tickAt(x0) / beat) * beat, b = Math.max(a + beat, Math.ceil(tickAt(x1) / beat) * beat);
+  setRange({v0:Math.min(...vs), v1:Math.max(...vs), a, b:Math.min(b, totalTicks())});
+}
+// Mayús+clic en una nota: extiende la selección hasta ella
+function extendSelectionTo(h){
+  const L = mt(), sg = findSeg(h.v, h.m, h.start);
+  let base = state.range;
+  if (!base && state.sel){ const s0 = findSeg(state.sel.v, state.sel.m, state.sel.start); base = {v0:state.sel.v, v1:state.sel.v, a:state.sel.m * L + s0.start, b:state.sel.m * L + s0.end}; }
+  const a = h.m * L + sg.start, b = h.m * L + sg.end;
+  setRange({v0:Math.min(base.v0, h.v), v1:Math.max(base.v1, h.v), a:Math.min(base.a, a), b:Math.max(base.b, b)});
+}
+// selección actual (rango, o la nota elegida)
+function currentRange(){
+  if (state.range) return state.range;
+  const s = selSeg(); if (!s) return null;
+  const L = mt(); return {v0:state.sel.v, v1:state.sel.v, a:state.sel.m * L + s.start, b:state.sel.m * L + s.end};
+}
+let clipboard = null;
+function loadClipboard(){ try { clipboard = JSON.parse(LS.get('coralito:clip') || 'null'); } catch(_){ clipboard = null; } }
+function doCopy(cut){
+  const r = currentRange(); if (!r){ toast('Primero elegí notas: tocá el nº de un compás o usá ⬚ elegir'); return; }
+  clipboard = copyRange(r); LS.set('coralito:clip', JSON.stringify(clipboard));
+  if (cut){ edit(() => clearRange(r)); toast('Cortado ✂ Elegí dónde y tocá 📋 Pegar'); }
+  else { toast('Copiado ⧉ Elegí dónde (por ej. tocá el nº de otro compás) y tocá 📋 Pegar'); updateSelBar(); }
+}
+function doPaste(){
+  if (!clipboard){ toast('Todavía no copiaste nada'); return; }
+  const L = mt();
+  let p, v0;
+  const r = currentRange();
+  if (r){ p = r.a; v0 = r.v0; }
+  else { const c = state.cursor; p = Math.min(c.m, nMeasures()) * L + c.t; v0 = state.activeVoice; }
+  if (r && state.range && r.v1 - r.v0 + 1 === song.voices.length && clipboard.voices.length < song.voices.length) v0 = r.v0;
+  let res;
+  edit(() => { res = pasteClip(clipboard, p, v0); });
+  if (nMeasures() !== $('loopFrom').options.length) afterStructureChange();
+  setRange(res);
+  toast('Pegado 📋');
+}
+function doDeleteRange(){ const r = currentRange(); if (!r) return; edit(() => clearRange(r)); state.sel = null; render(); }
+// mueve la selección en el tiempo, de a la duración elegida en la barra
+function doShift(dir){
+  let r = currentRange(); if (!r) return;
+  // mover sólo las notas (sin los silencios de los bordes de la selección)
+  let lo = Infinity, hi = -Infinity;
+  for (let v = r.v0; v <= r.v1; v++) voiceNotes(v).forEach(n => { if (n.e > r.a && n.s < r.b){ lo = Math.min(lo, Math.max(n.s, r.a)); hi = Math.max(hi, Math.min(n.e, r.b)); } });
+  if (lo === Infinity){ toast('No hay notas para mover en la selección'); return; }
+  r = {v0:r.v0, v1:r.v1, a:lo, b:hi};
+  const step = curDur();
+  let delta = dir * step;
+  if (r.a + delta < 0) delta = -r.a;
+  if (!delta){ toast('Ya está al principio'); return; }
+  let res;
+  edit(() => { const clip = copyRange(r); clearRange(r); res = pasteClip(clip, r.a + delta, r.v0); });
+  if (nMeasures() !== $('loopFrom').options.length) afterStructureChange();
+  setRange(res);
+  const nm = DUR_NAMES[state.dur] + (state.dot ? ' con puntillo' : '');
+  toast(`Movido una ${nm} ${dir < 0 ? 'antes ◀' : 'después ▶'} (cambiá la duración abajo para moverlo más o menos)`);
+  const m = Math.floor(res.a / mt()); playChordAt(m, res.a - m * mt(), -1);
+}
+function transposeRange(semi, octave){
+  const r = state.range; if (!r) return;
+  const L = mt();
+  edit(() => {
+    for (let v = r.v0; v <= r.v1; v++) song.parts[v].forEach((list, m) => withStarts(list).forEach(s => {
+      const T = m * L + s.start; if (s.r || T < r.a || T >= r.b) return;
+      const ev = list[s.i];
+      if (octave) ev.d += 7 * Math.sign(semi);
+      else { const n = spell(midiOf(ev.d, ev.a) + semi, song.fifths, semi); ev.d = n.d; ev.a = n.a; }
+    }));
+  });
+  const m = Math.floor(r.a / L); playChordAt(m, r.a - m * L, -1);
+}
+function loopRange(){
+  const r = currentRange(); if (!r) return;
+  const L = mt();
+  player.loop = true; player.loopFrom = Math.floor(r.a / L); player.loopTo = Math.max(player.loopFrom, Math.ceil(r.b / L) - 1);
+  player.pausedTick = null; syncTransportUI(); render();
+  if (player.playing) player.halt();
+  player.play();
+  toast(`Repitiendo compases ${player.loopFrom + 1}–${player.loopTo + 1} 🔁`);
+}
+function updateSelBar(){
+  const bar = $('selBar'), r = state.range;
+  $('btnPaste').disabled = !clipboard;
+  if (!r){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  const L = mt(), m0 = Math.floor(r.a / L) + 1, m1 = Math.ceil(r.b / L);
+  const vs = r.v0 === r.v1 ? vname(r.v0) : (r.v0 === 0 && r.v1 === song.voices.length - 1 ? 'todas las voces' : vinfo(r.v0).short + '–' + vinfo(r.v1).short);
+  $('selInfo').textContent = (m0 === m1 ? 'Compás ' + m0 : 'Compases ' + m0 + '–' + m1) + ' · ' + vs;
+  bar.querySelector('[data-sa=paste]').disabled = !clipboard;
+}
+function wireSelection(){
+  loadClipboard();
+  $('btnSelMode').onclick = () => {
+    state.selMode = !state.selMode; state.eraser = false; state.restMode = false; updateDurBtns();
+    svg.style.touchAction = state.selMode ? 'none' : '';
+    toast(state.selMode ? 'Elegir: arrastrá sobre las notas, o tocá un compás de un pentagrama' : 'Modo notas');
+  };
+  $('btnPaste').onclick = doPaste;
+  $('selBar').querySelectorAll('[data-sa]').forEach(b => b.onclick = () => {
+    const a = b.dataset.sa;
+    if (a === 'copy') doCopy(false); if (a === 'cut') doCopy(true); if (a === 'paste') doPaste(); if (a === 'del') doDeleteRange();
+    if (a === 'left') doShift(-1); if (a === 'right') doShift(1);
+    if (a === 'up') transposeRange(1); if (a === 'down') transposeRange(-1);
+    if (a === 'loop') loopRange(); if (a === 'close') setRange(null);
+  });
 }
 
 /* =========================================================
@@ -1166,13 +1430,13 @@ const Audio = {
     song.voices.forEach((v, i) => {
       const ch = this.chans[i], val = v.mute || (anySolo && !v.solo) ? 0 : v.vol;
       ch.g.gain.setTargetAtTime(val, ctx.currentTime, 0.02);
-      if (ch.pan) ch.pan.pan.value = VOICE_TYPES[v.t].pan;
+      if (ch.pan) ch.pan.pan.value = vinfo(i).pan;
     });
     for (let i = song.voices.length; i < this.chans.length; i++) this.chans[i].g.gain.value = 0;
   },
   note(v, midi, t0, dur, vel){
     if (!this.ctx || !this.chans[v]) return;
-    const ctx = this.ctx, vt = VOICE_TYPES[song.voices[v].t];
+    const ctx = this.ctx, vt = vinfo(v);
     vel = vel == null ? 1 : vel;
     const f0 = 440 * Math.pow(2, (midi - 69) / 12);
     const vowel = song.vowel, fm = vowel === 'm' ? HUM[vt.fmt] : FORMANTS[vt.fmt][vowel];
@@ -1395,20 +1659,26 @@ document.addEventListener('keydown', e => {
   const k = e.key, ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && (k === 'z' || k === 'Z')){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (ctrl && (k === 'y' || k === 'Y')){ e.preventDefault(); redo(); return; }
+  if (ctrl && (k === 'c' || k === 'C')){ e.preventDefault(); doCopy(false); return; }
+  if (ctrl && (k === 'x' || k === 'X')){ e.preventDefault(); doCopy(true); return; }
+  if (ctrl && (k === 'v' || k === 'V')){ e.preventDefault(); doPaste(); return; }
+  if (ctrl && (k === 'a' || k === 'A')){ e.preventDefault(); setRange({v0:0, v1:song.voices.length - 1, a:0, b:totalTicks()}); return; }
+  if (ctrl && state.range && (k === 'ArrowUp' || k === 'ArrowDown')){ e.preventDefault(); transposeRange(k === 'ArrowUp' ? 1 : -1, true); return; }
   if (ctrl || e.altKey) { if (ctrl && (k === 'ArrowUp' || k === 'ArrowDown')){ e.preventDefault(); transposeSel(k === 'ArrowUp' ? 1 : -1, true); } return; }
   if (k === ' '){ e.preventDefault(); player.toggle(); return; }
   if (/^[a-gA-G]$/.test(k)){ e.preventDefault(); letterInput(LETTERS.indexOf(k.toUpperCase())); return; }
   if (/^[1-5]$/.test(k)){ setDuration(BASE_DURS[+k - 1]); return; }
   if (k === '.'){ toggleDot(); return; }
-  if (k === '0' || k === 'r' || k === 'R'){ if (state.sel && selSeg()){ deleteAt(state.sel.v, state.sel.m, state.sel.start); } else restInput(); return; }
+  if (k === '0' || k === 'r' || k === 'R'){ if (state.range){ doDeleteRange(); return; } if (state.sel && selSeg()){ deleteAt(state.sel.v, state.sel.m, state.sel.start); } else restInput(); return; }
   if (k === '+' || k === '#'){ setAccidental(1); return; }
   if (k === '-'){ setAccidental(-1); return; }
   if (k === '='){ setAccidental(0); return; }
-  if (k === 'ArrowUp' || k === 'ArrowDown'){ e.preventDefault(); transposeSel(k === 'ArrowUp' ? 1 : -1, false); return; }
+  if (k === 'ArrowUp' || k === 'ArrowDown'){ e.preventDefault(); if (state.range) transposeRange(k === 'ArrowUp' ? 1 : -1); else transposeSel(k === 'ArrowUp' ? 1 : -1, false); return; }
+  if ((k === 'ArrowLeft' || k === 'ArrowRight') && e.shiftKey){ e.preventDefault(); doShift(k === 'ArrowRight' ? 1 : -1); return; }
   if (k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); moveSel(k === 'ArrowRight' ? 1 : -1); return; }
-  if (k === 'Delete' || k === 'Backspace'){ if (state.sel){ e.preventDefault(); deleteAt(state.sel.v, state.sel.m, state.sel.start); } return; }
-  if (k === 'Escape'){ state.sel = null; state.armedAcc = null; updateAccBtns(); hidePopup(); render(); return; }
-  if (k === 'Tab'){ e.preventDefault(); state.sel = null; hidePopup(); render(); const n = song.voices.length; state.activeVoice = mod(state.activeVoice + (e.shiftKey ? -1 : 1), n); state.cursor.v = state.activeVoice; updateVoiceChips(); toast('Voz activa: ' + vname(state.activeVoice)); }
+  if (k === 'Delete' || k === 'Backspace'){ if (state.range){ e.preventDefault(); doDeleteRange(); } else if (state.sel){ e.preventDefault(); deleteAt(state.sel.v, state.sel.m, state.sel.start); } return; }
+  if (k === 'Escape'){ state.range = null; state.sel = null; state.armedAcc = null; updateAccBtns(); hidePopup(); render(); return; }
+  if (k === 'Tab'){ e.preventDefault(); state.sel = null; state.range = null; hidePopup(); render(); const n = song.voices.length; state.activeVoice = mod(state.activeVoice + (e.shiftKey ? -1 : 1), n); state.cursor.v = state.activeVoice; updateVoiceChips(); toast('Voz activa: ' + vname(state.activeVoice)); }
 });
 
 /* =========================================================
@@ -1472,34 +1742,36 @@ function buildToolbar(){
   $('durBtns').innerHTML = BASE_DURS.map((b, i) => `<button data-dur="${b}" title="${DUR_NAMES[b]} (tecla ${i + 1})">${durIcon(b)}</button>`).join('');
   $('durBtns').querySelectorAll('button').forEach(b => b.onclick = () => setDuration(+b.dataset.dur));
   $('btnRest').innerHTML = durIcon(12, true) + '<small>silencio</small>';
-  $('btnRest').onclick = () => { state.restMode = !state.restMode; state.eraser = false; updateDurBtns(); toast(state.restMode ? 'Modo silencio: tocá el pentagrama para poner silencios' : 'Modo notas'); };
+  $('btnRest').onclick = () => { state.restMode = !state.restMode; state.eraser = false; state.selMode = false; updateDurBtns(); toast(state.restMode ? 'Modo silencio: tocá el pentagrama para poner silencios' : 'Modo notas'); };
   $('btnDot').onclick = toggleDot;
   document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => setAccidental(+b.dataset.acc));
-  $('btnErase').onclick = () => { state.eraser = !state.eraser; state.restMode = false; updateDurBtns(); toast(state.eraser ? 'Goma: tocá una nota para borrarla' : 'Goma apagada'); };
+  $('btnErase').onclick = () => { state.eraser = !state.eraser; state.restMode = false; state.selMode = false; updateDurBtns(); toast(state.eraser ? 'Goma: tocá una nota para borrarla' : 'Goma apagada'); };
   $('btnUndo').onclick = undo; $('btnRedo').onclick = redo;
 }
 function updateDurBtns(){
   document.querySelectorAll('[data-dur]').forEach(b => b.classList.toggle('on', +b.dataset.dur === state.dur));
   $('btnDot').classList.toggle('on', state.dot); $('btnRest').classList.toggle('on', state.restMode); $('btnErase').classList.toggle('on', state.eraser);
+  $('btnSelMode').classList.toggle('on', state.selMode);
 }
 function updateAccBtns(){ document.querySelectorAll('[data-acc]').forEach(b => b.classList.toggle('on', state.armedAcc != null && +b.dataset.acc === state.armedAcc)); }
 function updateVoiceChips(){
   const box = $('voiceChips');
   if (box.childElementCount !== song.voices.length || box.dataset.sig !== song.voices.map(v => v.t).join('')){
     box.dataset.sig = song.voices.map(v => v.t).join('');
-    box.innerHTML = song.voices.map((v, i) => `<button class="vchip" data-v="${i}" title="Escribir en ${VOICE_TYPES[v.t].name} (Tab cambia)">${VOICE_TYPES[v.t].short}</button>`).join('');
+    if (state.activeVoice >= song.voices.length) state.activeVoice = 0;
+    box.innerHTML = song.voices.map((v, i) => `<button class="vchip" data-v="${i}" title="Escribir en ${vinfo(i).name} (Tab cambia)">${vinfo(i).short}</button>`).join('');
     box.querySelectorAll('button').forEach(b => b.onclick = () => { state.activeVoice = +b.dataset.v; state.cursor.v = state.activeVoice; if (state.sel && state.sel.v !== state.activeVoice){ state.sel = null; hidePopup(); render(); } updateVoiceChips(); });
   }
   if (state.activeVoice >= song.voices.length) state.activeVoice = 0;
   box.querySelectorAll('button').forEach(b => {
-    const i = +b.dataset.v, c = VOICE_TYPES[song.voices[i].t].color, on = i === state.activeVoice;
+    const i = +b.dataset.v, c = vinfo(i).color, on = i === state.activeVoice;
     b.classList.toggle('on', on); b.style.borderColor = c; b.style.background = on ? c : '#fff'; b.style.color = on ? '#fff' : c;
   });
 }
 function buildMixer(){
   const box = $('mixer');
   box.innerHTML = song.voices.map((v, i) => {
-    const vt = VOICE_TYPES[v.t];
+    const vt = vinfo(i);
     return `<div class="mixrow"><span class="dot" style="background:${vt.color}"></span><span class="nm" style="color:${vt.color}">${vt.name}</span>
       <input type="range" min="0" max="1" step="0.01" value="${v.vol}" data-vol="${i}" aria-label="Volumen ${vt.name}" style="accent-color:${vt.color}">
       <button class="m ${v.mute ? 'on' : ''}" data-mute="${i}" title="Silenciar">M</button><button class="s ${v.solo ? 'on' : ''}" data-solo="${i}" title="Solo">S</button></div>`;
@@ -1508,7 +1780,7 @@ function buildMixer(){
   box.querySelectorAll('[data-mute]').forEach(el => el.onclick = () => { const v = song.voices[+el.dataset.mute]; v.mute = !v.mute; mixChanged(); });
   box.querySelectorAll('[data-solo]').forEach(el => el.onclick = () => { const v = song.voices[+el.dataset.solo]; v.solo = !v.solo; mixChanged(); });
   const pv = $('practiceVoice'), cur = pv.value;
-  pv.innerHTML = song.voices.map((v, i) => `<option value="${i}">${VOICE_TYPES[v.t].name}</option>`).join('');
+  pv.innerHTML = song.voices.map((v, i) => `<option value="${i}">${vinfo(i).name}</option>`).join('');
   if (cur && +cur < song.voices.length) pv.value = cur;
 }
 function mixChanged(){ Audio.sync(); buildMixer(); scheduleSave(); }
@@ -1545,11 +1817,11 @@ function syncControls(){
   $('keySel').value = song.fifths + ':' + song.mode;
   $('tsSel').value = song.ts.join('/');
   const ps = Object.keys(PRESETS).find(k => PRESETS[k].join('') === song.voices.map(v => v.t).join(''));
-  $('presetSel').value = ps || 'SATB';
+  $('presetSel').value = ps || 'custom';
   $('tgChords').classList.toggle('on', prefs.showChords); $('tgDegrees').classList.toggle('on', prefs.showDegrees); $('tgWarn').classList.toggle('on', prefs.showWarnings);
   syncTransportUI(); updateVoiceChips(); updateDurBtns(); updateAccBtns(); updateUndoBtns();
 }
-function afterStructureChange(){ Audio.sync(); buildMixer(); syncControls(); render(); player.refresh(); scheduleSave(); }
+function afterStructureChange(){ if (state.range && (state.range.v1 >= song.voices.length || state.range.a >= totalTicks())) state.range = null; Audio.sync(); buildMixer(); syncControls(); render(); player.refresh(); scheduleSave(); }
 function changed(){ render(); player.refresh(); scheduleSave(); }
 
 function wireControls(){
@@ -1574,6 +1846,7 @@ function wireControls(){
     state.sel = null; afterStructureChange(); toast('Compás cambiado (si se cortó algo, Ctrl+Z lo vuelve atrás)');
   };
   $('presetSel').onchange = () => changePreset($('presetSel').value);
+  $('btnVoices').onclick = openVoices;
   $('btnAddM').onclick = () => addMeasure(); $('btnDelM').onclick = removeMeasure;
   $('tgChords').onclick = () => { prefs.showChords = !prefs.showChords; savePrefs(); syncControls(); render(); };
   $('tgDegrees').onclick = () => { prefs.showDegrees = !prefs.showDegrees; savePrefs(); syncControls(); render(); };
@@ -1590,7 +1863,7 @@ function wireControls(){
     const t = b.dataset.exp;
     if (t === 'midi') download(fileBase() + '.mid', new Blob([buildMidi()], {type:'audio/midi'}));
     if (t === 'xml') download(fileBase() + '.musicxml', new Blob([buildMusicXML()], {type:'application/vnd.recordare.musicxml+xml'}));
-    if (t === 'json') download(fileBase() + '.coralito.json', new Blob([JSON.stringify(serialize(song), null, 1)], {type:'application/json'}));
+    if (t === 'json') download(fileBase() + '.coral.json', new Blob([JSON.stringify(serialize(song), null, 1)], {type:'application/json'}));
     if (t === 'import') $('fileIn').click();
   });
   $('fileIn').onchange = async () => {
@@ -1605,14 +1878,61 @@ function hideExportMenu(){ $('exportMenu').classList.add('hidden'); }
 function changePreset(key){
   const types = PRESETS[key];
   const lost = song.voices.filter(v => !types.includes(v.t) && song.parts[song.voices.indexOf(v)].some(m => m.some(e => !e.r)));
-  if (lost.length && !confirm(`Se van a quitar ${lost.map(v => VOICE_TYPES[v.t].name).join(' y ')} con sus notas. (Podés deshacer con Ctrl+Z.) ¿Seguimos?`)){ syncControls(); return; }
+  if (lost.length && !confirm(`Se van a quitar ${lost.map(v => vinfo(song.voices.indexOf(v)).name).join(' y ')} con sus notas. (Podés deshacer con Ctrl+Z.) ¿Seguimos?`)){ syncControls(); return; }
   edit(() => {
     const nm = nMeasures();
     const parts = types.map(t => { const i = song.voices.findIndex(v => v.t === t); return i >= 0 ? song.parts[i] : Array.from({length:nm}, emptyMeasure); });
     const voices = types.map(t => song.voices.find(v => v.t === t) || makeVoices([t])[0]);
     song.voices = voices; song.parts = parts;
   });
-  state.sel = null; state.activeVoice = 0; afterStructureChange();
+  state.sel = null; state.range = null; state.activeVoice = 0; afterStructureChange();
+}
+// --- editor de voces: agregar, quitar, cambiar tipo, reordenar ---
+function openVoices(){
+  const tyOpts = cur => Object.keys(VOICE_TYPES).map(t => `<option value="${t}" ${t === cur ? 'selected' : ''}>${VOICE_TYPES[t].name}</option>`).join('');
+  const nv = song.voices.length;
+  openModal(`<h2>🎤 Voces del arreglo</h2>
+    <p class="empty">De la más aguda (arriba) a la más grave (abajo). Podés repetir tipos: por ejemplo dos Contraltos. Las notas se quedan en su voz.</p>
+    <div>${song.voices.map((v, i) => `<div class="vrow"><span class="dot" style="background:${vinfo(i).color}"></span>
+      <span style="display:flex;gap:6px;align-items:center;min-width:0"><b style="color:${vinfo(i).color}">${vinfo(i).short}</b><select data-vt="${i}" aria-label="Tipo de voz">${tyOpts(v.t)}</select></span>
+      <button data-vup="${i}" title="Subir" ${i === 0 ? 'disabled' : ''}>▲</button><button data-vdn="${i}" title="Bajar" ${i === nv - 1 ? 'disabled' : ''}>▼</button>
+      <button data-vdel="${i}" title="Quitar esta voz" ${nv <= 1 ? 'disabled' : ''}>🗑</button></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-start"><button id="vAdd" ${nv >= MAX_VOICES ? 'disabled' : ''}>＋ Agregar voz</button>
+      <select id="vAddType" aria-label="Tipo de la voz nueva">${tyOpts('A')}</select></div>
+    <p class="empty" style="margin-top:12px">Atajos:</p>
+    <div class="presets">${Object.keys(PRESETS).map(k => `<button data-vpre="${k}">${k}</button>`).join('')}<button data-vpre="AATB">AATB</button><button data-vpre="SSAA">SSAA</button><button data-vpre="TTBB">TTBB</button><button data-vpre="SSATB">SSATB</button></div>
+    <div class="row"><button class="primary" data-close>Listo</button></div>`);
+  const apply = fn => { edit(fn); state.sel = null; state.range = null; afterStructureChange(); openVoices(); };
+  document.querySelectorAll('[data-vt]').forEach(el => el.onchange = () => apply(() => {
+    const v = song.voices[+el.dataset.vt]; v.t = el.value; v.range = VOICE_TYPES[v.t].range.slice();
+  }));
+  const swap = (i, j) => apply(() => { [song.voices[i], song.voices[j]] = [song.voices[j], song.voices[i]]; [song.parts[i], song.parts[j]] = [song.parts[j], song.parts[i]]; });
+  document.querySelectorAll('[data-vup]').forEach(el => el.onclick = () => swap(+el.dataset.vup, +el.dataset.vup - 1));
+  document.querySelectorAll('[data-vdn]').forEach(el => el.onclick = () => swap(+el.dataset.vdn, +el.dataset.vdn + 1));
+  document.querySelectorAll('[data-vdel]').forEach(el => el.onclick = () => {
+    const i = +el.dataset.vdel;
+    if (song.parts[i].some(m => m.some(e => !e.r)) && !confirm(`¿Quitar ${vname(i)} con todas sus notas? (Ctrl+Z lo vuelve atrás)`)) return;
+    apply(() => { song.voices.splice(i, 1); song.parts.splice(i, 1); });
+  });
+  $('vAdd').onclick = () => apply(() => {
+    const t = $('vAddType').value, nm = nMeasures();
+    // se inserta después de la última voz igual o más aguda
+    const order = ['S','A','T','B']; let at = song.voices.length;
+    for (let i = 0; i < song.voices.length; i++) if (order.indexOf(song.voices[i].t) > order.indexOf(t)){ at = i; break; }
+    song.voices.splice(at, 0, makeVoices([t])[0]);
+    song.parts.splice(at, 0, Array.from({length:nm}, emptyMeasure));
+  });
+  document.querySelectorAll('[data-vpre]').forEach(el => el.onclick = () => {
+    const types = PRESETS[el.dataset.vpre] || el.dataset.vpre.split('');
+    if (song.voices.length > types.length && song.parts.slice(types.length).some(p => p.some(m => m.some(e => !e.r))) &&
+        !confirm('Las voces que sobran se van a quitar con sus notas. (Ctrl+Z lo vuelve atrás) ¿Seguimos?')) return;
+    // reutiliza las voces existentes por posición: cambia el tipo y conserva las notas
+    apply(() => {
+      const nm = nMeasures();
+      song.voices = types.map((t, i) => { const v = song.voices[i] || makeVoices([t])[0]; if (v.t !== t){ v.t = t; v.range = VOICE_TYPES[t].range.slice(); } return v; });
+      song.parts = types.map((t, i) => song.parts[i] || Array.from({length:nm}, emptyMeasure));
+    });
+  });
 }
 
 /* =========================================================
@@ -1637,7 +1957,7 @@ function savePrefs(){ LS.set('coralito:prefs', JSON.stringify(prefs)); }
 function loadPrefs(){ if (innerWidth < 600) prefs.zoom = 0.8; try { const p = JSON.parse(LS.get('coralito:prefs') || 'null'); if (p) Object.assign(prefs, p, {warn:Object.assign({}, prefs.warn, p.warn || {})}); } catch(_){} }
 function loadSong(s, id){
   player.stop(); song = s; state.currentId = id; state.sel = null; state.cursor = {v:0, m:0, t:0}; state.activeVoice = 0; hidePopup();
-  hist.undo = []; hist.redo = []; player.loop = false; player.loopFrom = 0; player.loopTo = 0;
+  hist.undo = []; hist.redo = []; state.range = null; player.loop = false; player.loopFrom = 0; player.loopTo = 0;
   afterStructureChange(); if (!id) saveNow();
 }
 function openArrangement(id){
@@ -1676,7 +1996,7 @@ function buildMidi(){
   ]);
   const tracks = [t0];
   song.voices.forEach((v, vi) => {
-    const nm = txt(VOICE_TYPES[v.t].name), ch = vi;
+    const nm = txt(vinfo(vi).name), ch = vi;
     const evs = [{t:0, o:0, b:[0xFF, 0x03, ...vlq(nm.length), ...nm]}, {t:0, o:1, b:[0xC0 | ch, 52]}, {t:0, o:1, b:[0xB0 | ch, 7, Math.round(v.vol * 127)]}];
     song.parts[vi].forEach((list, m) => withStarts(list).forEach(s => {
       if (s.r) return;
@@ -1693,7 +2013,7 @@ function buildMusicXML(){
   const L = mt();
   let parts = '', list = '';
   song.voices.forEach((v, vi) => {
-    const vt = VOICE_TYPES[v.t], id = 'P' + (vi + 1);
+    const vt = vinfo(vi), id = 'P' + (vi + 1);
     list += `<score-part id="${id}"><part-name>${vt.name}</part-name><score-instrument id="${id}-I1"><instrument-name>Choir</instrument-name></score-instrument><midi-instrument id="${id}-I1"><midi-channel>${vi + 1}</midi-channel><midi-program>53</midi-program></midi-instrument></score-part>`;
     let p = `<part id="${id}">`;
     song.parts[vi].forEach((ml, m) => {
@@ -1723,7 +2043,7 @@ function buildMusicXML(){
   });
   return `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
-<score-partwise version="3.1"><work><work-title>${esc(song.title)}</work-title></work><identification><encoding><software>Coralito</software></encoding></identification><part-list>${list}</part-list>${parts}</score-partwise>`;
+<score-partwise version="3.1"><work><work-title>${esc(song.title)}</work-title></work><identification><encoding><software>Coral</software></encoding></identification><part-list>${list}</part-list>${parts}</score-partwise>`;
 }
 // --- link para compartir: JSON comprimido (deflate) en base64url dentro del hash ---
 function b64url(bytes){ let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -1773,9 +2093,9 @@ function openModal(html){
 }
 function closeModal(){ $('modalRoot').innerHTML = ''; }
 const TUTORIAL = [
-  ['🎶', '¡Bienvenido/a a Coralito!', 'Acá armás arreglos para coro sin saber mucho de partituras. Ya hay un <b>coral de ejemplo</b> cargado: tocá <b>▶</b> para escucharlo.'],
+  ['🎶', '¡Bienvenido/a a Coral!', 'Acá armás arreglos para coro sin saber mucho de partituras. Ya hay un <b>coral de ejemplo</b> cargado: tocá <b>▶</b> para escucharlo.'],
   ['👆', 'Poner notas', 'Elegí una <b>voz</b> (los botones de colores de abajo) y una <b>duración</b>, y tocá el pentagrama. Más arriba = más agudo. La nota se "imanta" a las líneas y espacios.'],
-  ['↕️', 'Jugar con la armonía', '<b>Arrastrá una nota</b> para arriba o para abajo: al soltarla suena el <b>acorde completo</b> de ese momento. Arriba del sistema ves el nombre del acorde (C, Am7, G/B…).'],
+  ['↕️', 'Jugar con la armonía', '<b>Arrastrá una nota</b> para arriba o para abajo: al soltarla suena el <b>acorde completo</b>. Tocá el <b>número de un compás</b> para elegirlo y copiarlo, pegarlo o moverlo.'],
   ['💡', 'Consejos amables', 'Si algo puede sonar raro (quintas paralelas, voces que se cruzan, notas muy agudas…) lo marcamos con un círculo de color. <b>Tocá la nota</b> para leer el consejo. Nunca bloquea nada. Todo se guarda solo en este navegador.'],
 ];
 function openTutorial(i, withKeys){
@@ -1802,7 +2122,11 @@ function openKeys(){
     ${K('← →', 'Nota anterior / siguiente')}${K('Tab', 'Cambia la voz activa')}
     ${K('Supr', 'Borra la nota seleccionada (también clic derecho o 🧽)')}
     ${K('Ctrl+Z Ctrl+Y', 'Deshacer · rehacer')}${K('Espacio', 'Play / pausa')}
-    ${K('Clic en nº de compás', 'Repetir ese compás (Mayús+clic extiende)')}
+    ${K('Clic en nº de compás', 'Selecciona ese compás entero (Mayús+clic extiende)')}
+    ${K('Mayús+arrastrar', 'Selecciona varias notas (en celu: botón ⬚ elegir)')}
+    ${K('Ctrl+C Ctrl+X Ctrl+V', 'Copiar · cortar · pegar la selección')}
+    ${K('Mayús+← Mayús+→', 'Mueve la selección antes / después (de a la duración elegida)')}
+    ${K('Ctrl+A', 'Selecciona todo')}
   </table><div class="row"><button data-close class="primary">Cerrar</button></div>`);
 }
 function openMine(){
@@ -1835,7 +2159,7 @@ function openSettings(){
       <label><input type="radio" name="nn" value="1" ${prefs.latin ? 'checked' : ''}> Do, Re, Mi (Do, Rem, Sol7)</label></fieldset>
     <fieldset><legend>Consejos que quiero ver</legend><div class="checks">${W.map(([k, l]) => `<label><input type="checkbox" data-w="${k}" ${prefs.warn[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
     <fieldset><legend>Registro cómodo de cada voz</legend><div class="setgrid">
-      ${song.voices.map((v, i) => `<b style="color:${VOICE_TYPES[v.t].color}">${VOICE_TYPES[v.t].name}</b><select data-rlo="${i}" aria-label="Nota más grave">${noteOpts(v.range[0])}</select><select data-rhi="${i}" aria-label="Nota más aguda">${noteOpts(v.range[1])}</select>`).join('')}
+      ${song.voices.map((v, i) => `<b style="color:${vinfo(i).color}">${vinfo(i).name}</b><select data-rlo="${i}" aria-label="Nota más grave">${noteOpts(v.range[0])}</select><select data-rhi="${i}" aria-label="Nota más aguda">${noteOpts(v.range[1])}</select>`).join('')}
     </div><p class="empty">De la nota más grave a la más aguda. <button id="rReset" style="min-height:28px;padding:2px 8px">Valores típicos</button></p></fieldset>
     <div class="row"><button id="tutAgain">Ver el tutorial otra vez</button><button class="primary" data-close>Listo</button></div>`);
   document.querySelectorAll('[name=nn]').forEach(r => r.onchange = () => { prefs.latin = r.value === '1'; savePrefs(); render(); buildKeySel(); syncControls(); });
@@ -1857,7 +2181,7 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add(
    ========================================================= */
 async function init(){
   loadPrefs();
-  buildKeySel(); buildToolbar(); wireControls();
+  buildKeySel(); buildToolbar(); wireControls(); wireSelection();
   let loaded = false;
   const m = /#a=([\w\-]+)/.exec(location.hash);
   if (m){
