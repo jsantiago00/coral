@@ -135,6 +135,22 @@ legend{font-weight:700;padding:0 4px}
   .bar .group{gap:4px}
 }
 .mobile-only{display:none}
+/* --- modo video --- */
+body.video{padding-bottom:0;background:var(--paper)}
+body.video header.top, body.video .bars, body.video .side, body.video nav.toolbar, body.video #selBar, body.video #toast, body.video #popup{display:none!important}
+body.video .layout{display:block;padding:16px 28px}
+body.video .scorewrap{border:0;box-shadow:none;background:transparent;padding:0}
+body.video.vidle, body.video.vidle #score{cursor:none}
+.vidbar{position:fixed;top:12px;right:12px;z-index:50;display:none;gap:2px;align-items:center;background:rgba(43,33,64,.92);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .4s}
+body.video .vidbar{display:flex}
+body.video.vidle .vidbar{opacity:0;pointer-events:none}
+.vidbar button{background:transparent;border:0;color:#fff;min-height:38px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.vidbar button:hover{background:rgba(255,255,255,.14)}
+.vidbar button.on{background:rgba(255,255,255,.22);color:#fff}
+.vidbar .hint{color:#fff;opacity:.6;font-size:12px;padding:0 8px;white-space:nowrap}
+#countBig{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(40vw,240px);font-weight:800;color:var(--accent);z-index:55;pointer-events:none;opacity:0;font-variant-numeric:tabular-nums}
+#countBig.show{animation:cnt .55s ease-out}
+@keyframes cnt{0%{opacity:.95;transform:scale(1.18)}100%{opacity:0;transform:scale(1)}}
 /* --- barra de selección --- */
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tb-h) + 14px + env(safe-area-inset-bottom));z-index:16;
   display:flex;align-items:center;gap:4px;background:#2b2140;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.25);
@@ -194,6 +210,10 @@ legend{font-weight:700;padding:0 4px}
       <div class="seg" id="vowelSeg">
         <button data-vowel="a">A</button><button data-vowel="o">O</button><button data-vowel="u">U</button><button data-vowel="m">Mmm</button>
       </div>
+    </div>
+    <div class="group">
+      <button id="btnCount" title="Conteo: un compás de clics antes de empezar (ideal para sincronizar al grabar)">🥁 Conteo</button>
+      <button id="btnVideo" title="Modo video: partitura grande y limpia para grabar la pantalla">🎬 Modo video</button>
     </div>
     <button id="btnOpts" class="mobile-only" title="Tonalidad, compás, voces y vista">🎼 Partitura ▾</button>
   </section>
@@ -282,6 +302,15 @@ legend{font-weight:700;padding:0 4px}
   <button data-sa="loop" title="Repetir estos compases">🔁</button>
   <button data-sa="close" title="Quitar selección (Esc)">✕</button>
 </div>
+<div id="vidBar" class="vidbar" aria-label="Controles del modo video">
+  <button id="vPlay" title="Reproducir / pausa (Espacio)">▶</button>
+  <button id="vStop" title="Detener y volver al principio">■</button>
+  <button id="vCount" title="Conteo antes de empezar">🥁</button>
+  <button id="vZo" title="Achicar">－</button><button id="vZi" title="Agrandar">＋</button>
+  <span class="hint">Espacio: play · se esconde sola</span>
+  <button id="vExit" title="Salir del modo video (Esc)">✕ Salir</button>
+</div>
+<div id="countBig"></div>
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
@@ -372,12 +401,13 @@ const state = {
   selByInput:false,       // la selección viene de escribir una nota (no se re-edita con duraciones)
   range:null,             // selección de varias notas: {v0, v1, a, b} (voces inclusive, ticks absolutos [a, b))
   selMode:false,          // herramienta "elegir" (arrastrar para seleccionar)
+  video:false,            // modo video (partitura limpia para grabar la pantalla)
   cursor:{v:0, m:0, t:0}, // cursor de entrada por teclado
   activeVoice:0, dur:12, dot:false, restMode:false, armedAcc:null, eraser:false,
   currentId:null, popupKey:null,
 };
 const prefs = {zoom:1, showChords:true, showDegrees:false, showWarnings:true, latin:false,
-  warn:{par:true, hid:true, cross:true, range:true, space:true}, tutorialDone:false};
+  warn:{par:true, hid:true, cross:true, range:true, space:true}, tutorialDone:false, countIn:false, videoZoom:1.4};
 
 const mt = () => song.ts[0] * (WHOLE / song.ts[1]);           // ticks por compás
 const beatTicks = () => song.ts[1] === 8 ? 18 : 12;           // pulso (negra o negra con puntillo)
@@ -836,7 +866,7 @@ function measureNaturalWidth(m){
 }
 function render(){
   analyze();
-  const Z = prefs.zoom;
+  const Z = state.video ? prefs.videoZoom : prefs.zoom;
   const wrapW = Math.max(280, $('scoreWrap').clientWidth - 8);
   const W = wrapW / Z;
   const staves0 = getStaves(), nst = staves0.length, nm = nMeasures(), L = mt();
@@ -904,7 +934,7 @@ function render(){
       mnums.push({m, x:nx - 3, y:ny - 11, w:18, h:14});
     });
     // botón "+" para agregar compás
-    if (isLast){
+    if (isLast && !state.video){
       const bx = xEnd + 10, by = sys.yTop + (sys.yBot - sys.yTop) / 2 - 13;
       out += `<g class="hit"><rect x="${bx}" y="${by}" width="26" height="26" rx="8" fill="#fff" stroke="#b9b0a2" stroke-dasharray="3 2"/><text x="${bx + 13}" y="${by + 18.5}" text-anchor="middle" font-size="18" fill="#8d857a">+</text></g>`;
       addBtn = {x:bx, y:by, w:26, h:26};
@@ -929,7 +959,7 @@ function render(){
 
   // consejos sobre la partitura
   let warnOut = '';
-  if (prefs.showWarnings){
+  if (prefs.showWarnings && !state.video){
     const pos = new Map(hitNotes.map(h => [h.key, h]));
     analysis.warnings.forEach(w => {
       const col = SEV_COLOR[w.sev];
@@ -949,7 +979,7 @@ function render(){
   // selección de varias notas
   let selOut = '';
   const R = state.range;
-  if (R){
+  if (R && !state.video){
     const absX = (T, end) => { if (end && T % L === 0) return tickX(mLay[T / L - 1], L) - 2; const m = Math.floor(T / L); return tickX(mLay[m], T - m * L) - (end ? 9 : 0); };
     systems.forEach(sys => {
       const lo = Math.max(R.a, sys.ms[0] * L), hi = Math.min(R.b, (sys.ms[sys.ms.length - 1] + 1) * L);
@@ -964,7 +994,8 @@ function render(){
   const H = y + 4;
   svg.setAttribute('viewBox', `0 0 ${f1(W)} ${f1(H)}`);
   svg.setAttribute('width', wrapW); svg.setAttribute('height', Math.round(H * Z));
-  svg.innerHTML = `<g id="selLayer">${selOut}</g><g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g><rect id="selBox" fill="#6d4aff" fill-opacity=".08" stroke="#6d4aff" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
+  player.litSig = null;
+  svg.innerHTML = `<g id="selLayer">${selOut}</g><g id="litLayer"></g><g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g><rect id="selBox" fill="#6d4aff" fill-opacity=".08" stroke="#6d4aff" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
     <line id="playCursor" x1="0" x2="0" y1="0" y2="0" stroke="#6d4aff" stroke-width="2.5" opacity=".75" visibility="hidden" stroke-linecap="round"/>`;
   layout = {systems, mLay, hitNotes, staffZones, mnums, addBtn, Z, W, H};
   renderWarnList(); updateSelBar();
@@ -1032,7 +1063,7 @@ function drawStaffNotes(st, sys, mLay, hitNotes){
           const nf = e.dur <= 3 ? 2 : e.dur <= 9 ? 1 : 0;
           if (nf) s += flagSvg(nf, sx, yEnd, up, col);
         }
-        hitNotes.push({key, v, m, start:e.start, x, y, si:mLay[m].sys, stTop:st.top, clef:st.clef});
+        hitNotes.push({key, v, m, start:e.start, T0:m * L + e.start, T1:m * L + e.end, x, y, si:mLay[m].sys, stTop:st.top, clef:st.clef});
       });
       // barras
       groups.filter(gr => gr.items.length > 1).forEach(gr => {
@@ -1126,7 +1157,7 @@ svg.addEventListener('touchstart', e => {
   if (h || state.selMode) e.preventDefault(); // evitar scroll al arrastrar una nota o seleccionar
 }, {passive:false});
 svg.addEventListener('pointerdown', e => {
-  if (!layout) return;
+  if (!layout || state.video) return;
   Audio.ensure();
   const p = svgPoint(e);
   hideExportMenu();
@@ -1156,7 +1187,7 @@ svg.addEventListener('pointerdown', e => {
   tap = {cx:e.clientX, cy:e.clientY, p, id:e.pointerId};
 });
 svg.addEventListener('pointermove', e => {
-  if (!layout) return;
+  if (!layout || state.video) return;
   const p = svgPoint(e);
   if (box && e.pointerId === box.id){
     box.p1 = p;
@@ -1476,6 +1507,14 @@ const Audio = {
     this.active.add(rec);
     nodes[4].onended = () => { this.active.delete(rec); nodes.forEach(n => { try { n.disconnect(); } catch(_){} }); };
   },
+  click(t, accent){
+    const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = accent ? 1650 : 1100;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(accent ? 0.55 : 0.35, t + 0.002); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.12);
+    const rec = {env:g, nodes:[o, g]}; this.active.add(rec);
+    o.onended = () => { this.active.delete(rec); try { o.disconnect(); g.disconnect(); } catch(_){} };
+  },
   blip(v, midi){ if (this.ensure()) this.note(v, midi, this.ctx.currentTime + 0.01, 0.18, 0.8); },
   panic(){
     if (!this.ctx) return;
@@ -1500,7 +1539,17 @@ function playChordAt(m, t, emphV){
    ========================================================= */
 const player = {
   playing:false, timer:null, events:[], ptr:0, anchorTime:0, anchorTick:0, prev:null, pausedTick:null, lastSched:-1,
-  loop:false, loopFrom:0, loopTo:0, raf:0, lastSys:-1,
+  loop:false, loopFrom:0, loopTo:0, raf:0, lastSys:-1, countTimers:[], litSig:null,
+  // conteo: un compás de clics (en 6/8, dos pulsos) con el número grande en pantalla
+  countIn(t0){
+    if (!prefs.countIn) return 0;
+    const n = song.ts[1] === 8 ? song.ts[0] / 3 : song.ts[0], bs = beatTicks() * this.tickSec();
+    for (let i = 0; i < n; i++){
+      const t = t0 + i * bs; Audio.click(t, i === 0);
+      this.countTimers.push(setTimeout(() => showCount(i + 1), Math.max(0, (t - Audio.ctx.currentTime) * 1000)));
+    }
+    return n * bs;
+  },
   tickSec(){ return 60 / song.bpm / beatTicks(); },
   range(){ const L = mt(); return this.loop ? [this.loopFrom * L, (this.loopTo + 1) * L] : [0, nMeasures() * L]; },
   build(){
@@ -1510,12 +1559,13 @@ const player = {
     this.events = ev;
   },
   timeOf(tick){ return this.anchorTime + (tick - this.anchorTick) * this.tickSec(); },
-  play(){
+  play(noCount){
     if (!Audio.ensure()) { toast('Tu navegador no soporta Web Audio 😕'); return; }
     this.build();
     const [rs, re] = this.range();
     const st = this.pausedTick != null && this.pausedTick >= rs && this.pausedTick < re ? this.pausedTick : rs;
-    this.anchorTime = Audio.ctx.currentTime + 0.1; this.anchorTick = st; this.prev = null; this.lastSched = st - 0.001;
+    const t0 = Audio.ctx.currentTime + 0.12;
+    this.anchorTime = t0 + (noCount ? 0 : this.countIn(t0)); this.anchorTick = st; this.prev = null; this.lastSched = st - 0.001;
     this.ptr = this.idx(st); this.playing = true; this.lastSys = -1;
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 25); this.tick();
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.draw());
@@ -1557,14 +1607,29 @@ const player = {
       c.setAttribute('x1', x); c.setAttribute('x2', x); c.setAttribute('y1', sys.yTop - 14); c.setAttribute('y2', sys.yBot + 14); c.setAttribute('visibility', 'visible');
       if (ml.sys !== this.lastSys){
         this.lastSys = ml.sys;
-        const r = c.getBoundingClientRect(), tb = $('toolbar').offsetHeight;
-        if (r.top < 60 || r.bottom > innerHeight - tb - 10) window.scrollBy({top:r.top - 120, behavior:'smooth'});
+        if (state.video){
+          // en video: "dar vuelta la página" dejando el sistema actual arriba
+          const sr = svg.getBoundingClientRect();
+          window.scrollBy({top:sr.top + sys.top * layout.Z - 12, behavior:'smooth'});
+        } else {
+          const r = c.getBoundingClientRect(), tb = $('toolbar').offsetHeight;
+          if (r.top < 60 || r.bottom > innerHeight - tb - 10) window.scrollBy({top:r.top - 120, behavior:'smooth'});
+        }
+      }
+      // iluminar las notas que están sonando
+      const lit = layout.hitNotes.filter(h => h.T0 <= tk && tk < h.T1), sig = lit.map(h => h.key).join(',');
+      if (sig !== this.litSig){
+        this.litSig = sig;
+        const g = svg.querySelector('#litLayer');
+        if (g) g.innerHTML = lit.map(h => `<circle cx="${h.x}" cy="${h.y}" r="12.5" fill="${vinfo(h.v).color}" opacity=".26"/>`).join('');
       }
     }
     this.raf = requestAnimationFrame(() => this.draw());
   },
   halt(){
     this.playing = false; clearInterval(this.timer); cancelAnimationFrame(this.raf); Audio.panic();
+    this.countTimers.forEach(clearTimeout); this.countTimers = []; showCount(null);
+    const lg = svg.querySelector('#litLayer'); if (lg) lg.innerHTML = ''; this.litSig = null;
     const c = svg.querySelector('#playCursor'); if (c) c.setAttribute('visibility', 'hidden');
     syncTransportUI();
   },
@@ -1656,6 +1721,11 @@ document.addEventListener('keydown', e => {
   const tg = e.target;
   if (tg && (tg.tagName === 'INPUT' && tg.type !== 'range' && tg.type !== 'checkbox' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
   if (document.querySelector('.overlay')) { if (e.key === 'Escape') closeModal(); return; }
+  if (state.video){
+    if (e.key === ' '){ e.preventDefault(); player.toggle(); }
+    else if (e.key === 'Escape') setVideo(false);
+    return;
+  }
   const k = e.key, ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && (k === 'z' || k === 'Z')){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (ctrl && (k === 'y' || k === 'Y')){ e.preventDefault(); redo(); return; }
@@ -1801,6 +1871,8 @@ function buildKeySel(){
 }
 function syncTransportUI(){
   $('btnPlay').textContent = player.playing ? '❚❚' : '▶';
+  $('vPlay').textContent = player.playing ? '❚❚' : '▶';
+  $('btnCount').classList.toggle('on', prefs.countIn); $('vCount').classList.toggle('on', prefs.countIn);
   $('btnPlay').title = player.playing ? 'Pausa (barra espaciadora)' : 'Reproducir (barra espaciadora)';
   const nm = nMeasures();
   player.loopFrom = Math.min(player.loopFrom, nm - 1); player.loopTo = Math.max(player.loopFrom, Math.min(player.loopTo, nm - 1));
@@ -1825,6 +1897,15 @@ function afterStructureChange(){ if (state.range && (state.range.v1 >= song.voic
 function changed(){ render(); player.refresh(); scheduleSave(); }
 
 function wireControls(){
+  $('btnVideo').onclick = () => setVideo(true);
+  const toggleCount = () => { prefs.countIn = !prefs.countIn; savePrefs(); syncTransportUI(); toast(prefs.countIn ? 'Conteo prendido: suena un compás de clics antes de empezar 🥁' : 'Conteo apagado'); };
+  $('btnCount').onclick = toggleCount; $('vCount').onclick = toggleCount;
+  $('vPlay').onclick = () => player.toggle(); $('vStop').onclick = () => { player.stop(); window.scrollTo({top:0}); };
+  $('vZi').onclick = () => { prefs.videoZoom = Math.min(3, +(prefs.videoZoom + 0.15).toFixed(2)); savePrefs(); render(); };
+  $('vZo').onclick = () => { prefs.videoZoom = Math.max(0.7, +(prefs.videoZoom - 0.15).toFixed(2)); savePrefs(); render(); };
+  $('vExit').onclick = () => setVideo(false);
+  document.addEventListener('pointermove', videoPoke);
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && state.video && state.videoFS) setVideo(false); });
   $('btnOpts').onclick = () => { const o = $('scoreOpts').classList.toggle('open'); $('btnOpts').classList.toggle('on', o); };
   $('btnPlay').onclick = () => player.toggle();
   $('btnStop').onclick = () => player.stop();
@@ -1834,7 +1915,7 @@ function wireControls(){
   $('bpm').oninput = () => {
     const was = player.playing, tk = was ? player.currentTick() : null;
     song.bpm = +$('bpm').value; $('bpmVal').textContent = song.bpm;
-    if (was){ player.halt(); player.pausedTick = tk; player.play(); }
+    if (was){ player.halt(); player.pausedTick = tk; player.play(true); }
     scheduleSave();
   };
   document.querySelectorAll('[data-vowel]').forEach(b => b.onclick = () => { song.vowel = b.dataset.vowel; syncControls(); scheduleSave(); if (!player.playing) playChordAt(state.sel ? state.sel.m : 0, state.sel ? state.sel.start : 0, -1); });
@@ -1873,6 +1954,33 @@ function wireControls(){
     $('fileIn').value = '';
   };
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { hidePopup(); render(); }, 120); });
+}
+// --- modo video ---
+let vidT = null;
+function videoPoke(){
+  if (!state.video) return;
+  document.body.classList.remove('vidle'); clearTimeout(vidT);
+  vidT = setTimeout(() => document.body.classList.add('vidle'), 2200);
+}
+function showCount(n){
+  const el = $('countBig');
+  if (n == null){ el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = n; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+function setVideo(on){
+  if (state.video === on) return;
+  state.video = on; state.sel = null; state.range = null; state.selMode = false; hidePopup(); drawGhost(null);
+  document.body.classList.toggle('video', on);
+  if (on){
+    state.videoFS = false;
+    try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r) r.then(() => { state.videoFS = true; }).catch(() => {}); } catch(_){}
+    videoPoke();
+  } else {
+    document.body.classList.remove('vidle'); clearTimeout(vidT);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  updateDurBtns(); render(); window.scrollTo({top:0});
+  player.lastSys = -1;
 }
 function hideExportMenu(){ $('exportMenu').classList.add('hidden'); }
 function changePreset(key){
@@ -2127,6 +2235,7 @@ function openKeys(){
     ${K('Ctrl+C Ctrl+X Ctrl+V', 'Copiar · cortar · pegar la selección')}
     ${K('Mayús+← Mayús+→', 'Mueve la selección antes / después (de a la duración elegida)')}
     ${K('Ctrl+A', 'Selecciona todo')}
+    ${K('🎬 Modo video', 'Partitura grande y limpia para grabar la pantalla (Esc sale)')}
   </table><div class="row"><button data-close class="primary">Cerrar</button></div>`);
 }
 function openMine(){
@@ -2174,7 +2283,7 @@ function openSettings(){
   $('tutAgain').onclick = () => openTutorial(0, true);
 }
 let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+function toast(msg){ if (state.video) return; const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
 
 /* =========================================================
    19. ARRANQUE
