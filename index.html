@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coral · arreglos corales</title>
 <meta name="description" content="Armá arreglos vocales y corales jugando: poné notas, escuchá el coro y recibí consejos de armonía.">
+<meta name="theme-color" content="#f4f1ea">
+<script>/* tema antes de dibujar, para que no "parpadee" */
+try { var tp = (JSON.parse(localStorage.getItem('coralito:prefs') || '{}') || {}).theme || 'auto';
+  if (tp === 'dark' || (tp === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch(e){}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B6%3C/text%3E%3C/svg%3E">
 <style>
 /* =========================================================
@@ -14,8 +19,19 @@
   --bg:#f4f1ea; --card:#ffffff; --paper:#fffdf8; --ink:#25221e; --muted:#6f6a62; --line:#e3ddd2;
   --accent:#6d4aff; --accent-soft:#ece7ff; --ok:#2f9e44; --warn-hi:#e03131; --warn-mid:#f76707; --warn-lo:#e8a400;
   --radius:14px; --shadow:0 2px 10px rgba(40,30,10,.07);
-  --tb-h:64px;
+  --tb-h:64px; --toolbar:rgba(255,255,255,.96); --on-ink:#3b23b8; --hover:#cfc6b6;
+  color-scheme:light;
 }
+:root[data-theme=dark]{
+  --bg:#15131b; --card:#211e29; --paper:#1b1922; --ink:#ece8f4; --muted:#a39db0; --line:#37323f;
+  --accent:#8f75ff; --accent-soft:#2e2652; --toolbar:rgba(28,25,35,.96); --on-ink:#d4c9ff; --hover:#4d4758;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+:root[data-theme=dark] .mixrow button.m.on{background:#4a1c1f;border-color:#ff6b6b;color:#ffa8a8}
+:root[data-theme=dark] .mixrow button.s.on{background:#4a3a10;border-color:#fcc419;color:#ffe066}
+:root[data-theme=dark] .overlay{background:rgba(0,0,0,.6)}
+:root[data-theme=dark] #toast{background:#ece8f4;color:#15131b}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -23,9 +39,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;min-height:36px;
   transition:background .12s,border-color .12s,transform .05s}
-button:hover{border-color:#cfc6b6}
+button:hover{border-color:var(--hover)}
 button:active{transform:translateY(1px)}
-button.on{background:var(--accent-soft);border-color:var(--accent);color:#3b23b8}
+button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--on-ink)}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 select,input[type=number],input[type=text]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;min-height:36px}
 input[type=range]{accent-color:var(--accent)}
@@ -85,12 +101,12 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 
 .empty{color:var(--muted);font-size:13px}
 
 /* --- popup de consejos --- */
-.popup{position:absolute;z-index:20;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:10px 30px 10px 12px;font-size:13px;line-height:1.4}
+.popup{position:absolute;z-index:20;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:10px 30px 10px 12px;font-size:13px;line-height:1.4}
 .popup .x{position:absolute;right:4px;top:4px;min-height:24px;width:24px;padding:0;border:0;background:transparent;font-size:16px;color:var(--muted)}
 .popup .w{display:flex;gap:8px;margin:4px 0}
 
 /* --- barra de herramientas inferior --- */
-nav.toolbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);
+nav.toolbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--toolbar);backdrop-filter:blur(6px);border-top:1px solid var(--line);
   padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 nav.toolbar .grp{display:flex;gap:4px;align-items:center;flex:0 0 auto}
 nav.toolbar button{min-width:42px;height:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:700}
@@ -185,6 +201,7 @@ body.video.vidle .vidbar{opacity:0;pointer-events:none}
         <button data-exp="import">📥 Importar archivo .json…</button>
       </div>
     </div>
+    <button id="btnTheme" title="Modo oscuro / claro">🌙</button>
     <button id="btnSettings" title="Ajustes">⚙️</button>
     <button id="btnHelp" title="Ayuda">❔</button>
   </div>
@@ -339,6 +356,14 @@ const PRESETS = {SATB:['S','A','T','B'], SAB:['S','A','B'], SAT:['S','A','T'], S
 const TIME_SIGS = {'2/4':[2,4],'3/4':[3,4],'4/4':[4,4],'6/8':[6,8]};
 const SEV_COLOR = {hi:'#e03131', mid:'#f76707', lo:'#e8a400'};
 const MAX_VOICES = 6;
+// colores de la partitura según el tema
+const THEMES = {
+  light:{ink:'#2b2723', staff:'#8d857a', paper:'#fffdf8', card:'#ffffff', mnum:'#9b9388', faint:'#b9b0a2', chord:'#3b23b8', chordSingle:'#a39b8f', degree:'#7a7266', accent:'#6d4aff'},
+  dark: {ink:'#e9e4f2', staff:'#7a7386', paper:'#1b1922', card:'#211e29', mnum:'#8a8496', faint:'#5a5466', chord:'#b9a9ff', chordSingle:'#7d7689', degree:'#aaa3b8', accent:'#9d85ff'},
+};
+let TH = document.documentElement.dataset.theme === 'dark' ? THEMES.dark : THEMES.light;
+// en oscuro, tonos más claros para que se lean sobre el fondo
+const VARIANTS_DARK = {S:['#f06595','#ffa8c5','#d6336c'], A:['#ff922b','#ffc078','#e8590c'], T:['#51cf66','#a9e34b','#2f9e44'], B:['#4dabf7','#a5d8ff','#228be6']};
 // tonos para cuando hay más de una voz del mismo tipo (ej: Contralto 1 y 2)
 const VARIANTS = {S:['#d6336c','#a61e4d','#e64980'], A:['#e8590c','#a84300','#f08c00'], T:['#2f9e44','#1b6e2e','#40c057'], B:['#1971c2','#0b4f8a','#4dabf7']};
 // datos de dibujo/sonido de la voz i (nombre numerado si hay repetidas)
@@ -346,7 +371,7 @@ function vinfo(i, voices){
   voices = voices || song.voices;
   const v = voices[i], base = VOICE_TYPES[v.t];
   const same = voices.map((x, j) => x.t === v.t ? j : -1).filter(j => j >= 0), k = same.indexOf(i), n = same.length;
-  return {name:n > 1 ? base.name + ' ' + (k + 1) : base.name, short:n > 1 ? base.short + (k + 1) : base.short, color:VARIANTS[v.t][k % 3],
+  return {name:n > 1 ? base.name + ' ' + (k + 1) : base.name, short:n > 1 ? base.short + (k + 1) : base.short, color:(TH === THEMES.dark ? VARIANTS_DARK : VARIANTS)[v.t][k % 3],
     clef:base.clef, fmt:base.fmt, pan:Math.max(-0.8, Math.min(0.8, base.pan + (k - (n - 1) / 2) * 0.25))};
 }
 
@@ -407,7 +432,7 @@ const state = {
   currentId:null, popupKey:null,
 };
 const prefs = {zoom:1, showChords:true, showDegrees:false, showWarnings:true, latin:false,
-  warn:{par:true, hid:true, cross:true, range:true, space:true}, tutorialDone:false, countIn:false, videoZoom:1.4};
+  warn:{par:true, hid:true, cross:true, range:true, space:true}, tutorialDone:false, countIn:false, videoZoom:1.4, theme:'auto'};
 
 const mt = () => song.ts[0] * (WHOLE / song.ts[1]);           // ticks por compás
 const beatTicks = () => song.ts[1] === 8 ? 18 : 12;           // pulso (negra o negra con puntillo)
@@ -793,7 +818,7 @@ function fClef(x, top, col){
     <circle cx="${x+28}" cy="${top+5}" r="1.9" fill="${col}"/><circle cx="${x+28}" cy="${top+15}" r="1.9" fill="${col}"/>`;
 }
 function clefSvg(clef, x, top){
-  const col = '#2b2723';
+  const col = TH.ink;
   if (clef === 'bass') return fClef(x, top, col);
   let s = gClef(x, top, col);
   if (clef === 'treble8') s += `<text x="${x+13}" y="${top+66}" font-size="10" font-weight="700" text-anchor="middle" fill="${col}" font-family="Georgia,serif">8</text>`;
@@ -812,8 +837,8 @@ function accSvg(a, x, y, col){
 }
 function headSvg(dur, x, y, col, extra){
   extra = extra || '';
-  if (dur >= 48) return `<g ${extra}><ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="3.3" ry="2.5" transform="rotate(55 ${x} ${y})" fill="#fffdf8"/></g>`;
-  if (dur >= 24) return `<g ${extra}><ellipse cx="${x}" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 ${x} ${y})" fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="4" ry="1.9" transform="rotate(-32 ${x} ${y})" fill="#fffdf8"/></g>`;
+  if (dur >= 48) return `<g ${extra}><ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="3.3" ry="2.5" transform="rotate(55 ${x} ${y})" fill="${TH.paper}"/></g>`;
+  if (dur >= 24) return `<g ${extra}><ellipse cx="${x}" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 ${x} ${y})" fill="${col}"/><ellipse cx="${x}" cy="${y}" rx="4" ry="1.9" transform="rotate(-32 ${x} ${y})" fill="${TH.paper}"/></g>`;
   return `<ellipse ${extra} cx="${x}" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 ${x} ${y})" fill="${col}"/>`;
 }
 function ledgerSvg(st, d, x, col){
@@ -849,7 +874,7 @@ function keySigSvg(st, x){
   const n = Math.abs(f);
   for (let i = 0; i < n; i++){
     const d = (f > 0 ? SH[i] : FL[i]) + tre;
-    s += accSvg(f > 0 ? 1 : -1, x + 5 + i * 9, staffY(st, d), '#2b2723');
+    s += accSvg(f > 0 ? 1 : -1, x + 5 + i * 9, staffY(st, d), TH.ink);
   }
   return s;
 }
@@ -904,16 +929,16 @@ function render(){
     sys.yTop = staves[0].top; sys.yBot = staves[nst - 1].top + 40;
     // región de loop
     if (loopOn){
-      sys.ms.forEach(m => { if (m >= lf && m <= lt){ const ml = mLay[m]; out += `<rect x="${ml.x}" y="${sys.yTop - 16}" width="${ml.w}" height="${sys.yBot - sys.yTop + 32}" fill="#6d4aff" opacity=".07"/>`; } });
+      sys.ms.forEach(m => { if (m >= lf && m <= lt){ const ml = mLay[m]; out += `<rect x="${ml.x}" y="${sys.yTop - 16}" width="${ml.w}" height="${sys.yBot - sys.yTop + 32}" fill="${TH.accent}" opacity=".07"/>`; } });
     }
     // pentagramas
     staves.forEach((st, i) => {
-      for (let l = 0; l < 5; l++) out += `<line x1="${LEFT}" x2="${xEnd}" y1="${st.top + l * 10}" y2="${st.top + l * 10}" stroke="#8d857a" stroke-width="1"/>`;
+      for (let l = 0; l < 5; l++) out += `<line x1="${LEFT}" x2="${xEnd}" y1="${st.top + l * 10}" y2="${st.top + l * 10}" stroke="${TH.staff}" stroke-width="1"/>`;
       out += clefSvg(st.clef, LEFT + 4, st.top);
       out += keySigSvg(st, LEFT + clefW - 4);
       if (si === 0){
         const tx = LEFT + clefW + keyW + 8;
-        out += `<g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="22" text-anchor="middle" fill="#2b2723"><text x="${tx}" y="${st.top + 18}">${song.ts[0]}</text><text x="${tx}" y="${st.top + 38}">${song.ts[1]}</text></g>`;
+        out += `<g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="22" text-anchor="middle" fill="${TH.ink}"><text x="${tx}" y="${st.top + 18}">${song.ts[0]}</text><text x="${tx}" y="${st.top + 38}">${song.ts[1]}</text></g>`;
       }
       // etiqueta de voz
       const lab = st.voices.map(v => `<tspan fill="${vinfo(v).color}">${vinfo(v).short}</tspan>`).join('<tspan fill="#aaa">·</tspan>');
@@ -921,22 +946,22 @@ function render(){
       staffZones.push({si, st, x0:LEFT + clefW, x1:xEnd, top:st.top, idx:i});
     });
     // corchete izquierdo
-    out += `<path d="M${LEFT - 1},${sys.yTop} V${sys.yBot}" stroke="#2b2723" stroke-width="2.5"/>`;
+    out += `<path d="M${LEFT - 1},${sys.yTop} V${sys.yBot}" stroke="${TH.ink}" stroke-width="2.5"/>`;
     // barras de compás
     sys.ms.forEach(m => {
       const ml = mLay[m], bx = ml.x + ml.w, last = m === nm - 1;
-      if (last) out += `<line x1="${bx - 5}" x2="${bx - 5}" y1="${sys.yTop}" y2="${sys.yBot}" stroke="#2b2723" stroke-width="1.2"/><line x1="${bx - 1.5}" x2="${bx - 1.5}" y1="${sys.yTop}" y2="${sys.yBot}" stroke="#2b2723" stroke-width="3.5"/>`;
-      else staves.forEach(st => { out += `<line x1="${bx}" x2="${bx}" y1="${st.top}" y2="${st.top + 40}" stroke="#2b2723" stroke-width="1.2"/>`; });
-      if (!last && song.view === 'piano' && nst > 1) out += `<line x1="${bx}" x2="${bx}" y1="${staves[0].top + 40}" y2="${staves[nst - 1].top}" stroke="#2b2723" stroke-width="1.2"/>`;
+      if (last) out += `<line x1="${bx - 5}" x2="${bx - 5}" y1="${sys.yTop}" y2="${sys.yBot}" stroke="${TH.ink}" stroke-width="1.2"/><line x1="${bx - 1.5}" x2="${bx - 1.5}" y1="${sys.yTop}" y2="${sys.yBot}" stroke="${TH.ink}" stroke-width="3.5"/>`;
+      else staves.forEach(st => { out += `<line x1="${bx}" x2="${bx}" y1="${st.top}" y2="${st.top + 40}" stroke="${TH.ink}" stroke-width="1.2"/>`; });
+      if (!last && song.view === 'piano' && nst > 1) out += `<line x1="${bx}" x2="${bx}" y1="${staves[0].top + 40}" y2="${staves[nst - 1].top}" stroke="${TH.ink}" stroke-width="1.2"/>`;
       // número de compás (clic = repetir ese compás)
       const nx = ml.x + 3, ny = sys.yTop - 8;
-      out += `<text x="${nx}" y="${ny}" font-size="10" fill="${loopOn && m >= lf && m <= lt ? '#6d4aff' : '#9b9388'}" font-weight="700" class="hit">${m + 1}</text>`;
+      out += `<text x="${nx}" y="${ny}" font-size="10" fill="${loopOn && m >= lf && m <= lt ? TH.accent : TH.mnum}" font-weight="700" class="hit">${m + 1}</text>`;
       mnums.push({m, x:nx - 3, y:ny - 11, w:18, h:14});
     });
     // botón "+" para agregar compás
     if (isLast && !state.video){
       const bx = xEnd + 10, by = sys.yTop + (sys.yBot - sys.yTop) / 2 - 13;
-      out += `<g class="hit"><rect x="${bx}" y="${by}" width="26" height="26" rx="8" fill="#fff" stroke="#b9b0a2" stroke-dasharray="3 2"/><text x="${bx + 13}" y="${by + 18.5}" text-anchor="middle" font-size="18" fill="#8d857a">+</text></g>`;
+      out += `<g class="hit"><rect x="${bx}" y="${by}" width="26" height="26" rx="8" fill="${TH.paper}" stroke="${TH.faint}" stroke-dasharray="3 2"/><text x="${bx + 13}" y="${by + 18.5}" text-anchor="middle" font-size="18" fill="${TH.staff}">+</text></g>`;
       addBtn = {x:bx, y:by, w:26, h:26};
     }
     // acordes y grados
@@ -948,8 +973,8 @@ function render(){
         if (!c.name || c.name === lastName) { if (!c.name) lastName = null; return; }
         lastName = c.name;
         const cx = tickX(mLay[c.m], c.t) - 6;
-        if (prefs.showChords) out += `<text x="${cx}" y="${sysTop + 18}" font-size="14" font-weight="700" fill="${c.single ? '#a39b8f' : '#3b23b8'}">${esc(c.name)}</text>`;
-        if (prefs.showDegrees && c.degree) out += `<text x="${cx}" y="${sysTop + (prefs.showChords ? 35 : 18)}" font-size="12" fill="#7a7266" font-family="Georgia,serif">${esc(c.degree)}</text>`;
+        if (prefs.showChords) out += `<text x="${cx}" y="${sysTop + 18}" font-size="14" font-weight="700" fill="${c.single ? TH.chordSingle : TH.chord}">${esc(c.name)}</text>`;
+        if (prefs.showDegrees && c.degree) out += `<text x="${cx}" y="${sysTop + (prefs.showChords ? 35 : 18)}" font-size="12" fill="${TH.degree}" font-family="Georgia,serif">${esc(c.degree)}</text>`;
       });
     }
     // notas
@@ -988,15 +1013,15 @@ function render(){
       if (!sts.length) return;
       const x0 = absX(lo, false) - 10, x1 = Math.max(x0 + 14, absX(hi, true) + 4);
       const y0 = sts[0].top - 18, y1 = sts[sts.length - 1].top + 58;
-      selOut += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="#6d4aff" opacity=".1"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="none" stroke="#6d4aff" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+      selOut += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="${TH.accent}" opacity=".1"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="none" stroke="${TH.accent}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
     });
   }
   const H = y + 4;
   svg.setAttribute('viewBox', `0 0 ${f1(W)} ${f1(H)}`);
   svg.setAttribute('width', wrapW); svg.setAttribute('height', Math.round(H * Z));
   player.litSig = null;
-  svg.innerHTML = `<g id="selLayer">${selOut}</g><g id="litLayer"></g><g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g><rect id="selBox" fill="#6d4aff" fill-opacity=".08" stroke="#6d4aff" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
-    <line id="playCursor" x1="0" x2="0" y1="0" y2="0" stroke="#6d4aff" stroke-width="2.5" opacity=".75" visibility="hidden" stroke-linecap="round"/>`;
+  svg.innerHTML = `<g id="selLayer">${selOut}</g><g id="litLayer"></g><g id="warnLayer">${warnOut}</g>${out}<g id="ghost" pointer-events="none"></g><rect id="selBox" fill="${TH.accent}" fill-opacity=".08" stroke="${TH.accent}" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/>
+    <line id="playCursor" x1="0" x2="0" y1="0" y2="0" stroke="${TH.accent}" stroke-width="2.5" opacity=".75" visibility="hidden" stroke-linecap="round"/>`;
   layout = {systems, mLay, hitNotes, staffZones, mnums, addBtn, Z, W, H};
   renderWarnList(); updateSelBar();
   if (state.popupKey) showPopupFor(state.popupKey, true);
@@ -1043,13 +1068,13 @@ function drawStaffNotes(st, sys, mLay, hitNotes){
           const otherRest = multi && evs.filter(x => x.vi !== vi).every(x => x.r);
           if (allRest && segs.length === 1){
             if (otherRest && vi === 1) return; // un solo silencio compartido
-            s += restSvg(48, ml.x + ml.w / 2, st.top, otherRest ? '#8d857a' : col, multi && !otherRest ? (vi === 0 ? -10 : 10) : 0);
+            s += restSvg(48, ml.x + ml.w / 2, st.top, otherRest ? TH.staff : col, multi && !otherRest ? (vi === 0 ? -10 : 10) : 0);
           } else s += restSvg(e.dur, tickX(ml, e.start), st.top, col, multi ? (vi === 0 ? -12 : 12) : 0);
           return;
         }
         const x = tickX(ml, e.start) + (shift.get(e) || 0), y = staffY(st, e.d);
         const sel = state.sel && state.sel.v === v && state.sel.m === m && state.sel.start === e.start;
-        s += ledgerSvg(st, e.d, x, '#8d857a');
+        s += ledgerSvg(st, e.d, x, TH.staff);
         if (sel) s += `<circle cx="${x}" cy="${y}" r="9" fill="${col}" opacity=".22"/>`;
         if (showAcc.get(e)) s += accSvg(e.a, x - 14, y, col);
         s += headSvg(e.dur, x, y, col);
@@ -1800,9 +1825,9 @@ function durIcon(base, rest){
   if (rest) return `<svg width="22" height="30" viewBox="-11 -4 22 44">${restSvg(12, 0, 0, col, 0)}</svg>`;
   const y = 26;
   let s = '';
-  if (base >= 48) s = `<ellipse cx="0" cy="${y}" rx="7" ry="4.6" fill="${col}"/><ellipse cx="0" cy="${y}" rx="3.3" ry="2.5" transform="rotate(55 0 ${y})" fill="#fff"/>`;
+  if (base >= 48) s = `<ellipse cx="0" cy="${y}" rx="7" ry="4.6" fill="${col}"/><ellipse cx="0" cy="${y}" rx="3.3" ry="2.5" transform="rotate(55 0 ${y})" fill="${TH.card}"/>`;
   else {
-    s = base >= 24 ? `<ellipse cx="0" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 0 ${y})" fill="${col}"/><ellipse cx="0" cy="${y}" rx="4" ry="1.9" transform="rotate(-32 0 ${y})" fill="#fff"/>` : `<ellipse cx="0" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 0 ${y})" fill="${col}"/>`;
+    s = base >= 24 ? `<ellipse cx="0" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 0 ${y})" fill="${col}"/><ellipse cx="0" cy="${y}" rx="4" ry="1.9" transform="rotate(-32 0 ${y})" fill="${TH.card}"/>` : `<ellipse cx="0" cy="${y}" rx="5.9" ry="4.2" transform="rotate(-22 0 ${y})" fill="${col}"/>`;
     s += `<line x1="5.3" x2="5.3" y1="${y}" y2="${y - 26}" stroke="${col}" stroke-width="1.5"/>`;
     if (base <= 6) s += flagSvg(base === 3 ? 2 : 1, 5.3, y - 26, true, col);
   }
@@ -1835,7 +1860,7 @@ function updateVoiceChips(){
   if (state.activeVoice >= song.voices.length) state.activeVoice = 0;
   box.querySelectorAll('button').forEach(b => {
     const i = +b.dataset.v, c = vinfo(i).color, on = i === state.activeVoice;
-    b.classList.toggle('on', on); b.style.borderColor = c; b.style.background = on ? c : '#fff'; b.style.color = on ? '#fff' : c;
+    b.classList.toggle('on', on); b.style.borderColor = c; b.style.background = on ? c : TH.card; b.style.color = on ? '#fff' : c;
   });
 }
 function buildMixer(){
@@ -1898,6 +1923,8 @@ function changed(){ render(); player.refresh(); scheduleSave(); }
 
 function wireControls(){
   $('btnVideo').onclick = () => setVideo(true);
+  $('btnTheme').onclick = () => { prefs.theme = isDarkPref() ? 'light' : 'dark'; savePrefs(); applyTheme(); };
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (prefs.theme === 'auto') applyTheme(); }); } catch(_){}
   const toggleCount = () => { prefs.countIn = !prefs.countIn; savePrefs(); syncTransportUI(); toast(prefs.countIn ? 'Conteo prendido: suena un compás de clics antes de empezar 🥁' : 'Conteo apagado'); };
   $('btnCount').onclick = toggleCount; $('vCount').onclick = toggleCount;
   $('vPlay').onclick = () => player.toggle(); $('vStop').onclick = () => { player.stop(); window.scrollTo({top:0}); };
@@ -1954,6 +1981,18 @@ function wireControls(){
     $('fileIn').value = '';
   };
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { hidePopup(); render(); }, 120); });
+}
+// --- tema claro / oscuro ---
+function isDarkPref(){ return prefs.theme === 'dark' || (prefs.theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function applyTheme(){
+  const dark = isDarkPref();
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  TH = dark ? THEMES.dark : THEMES.light;
+  const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = dark ? '#15131b' : '#f4f1ea';
+  $('btnTheme').textContent = dark ? '☀️' : '🌙';
+  $('btnTheme').title = dark ? 'Pasar a modo claro' : 'Pasar a modo oscuro';
+  if (!song) return;
+  buildToolbar(); updateDurBtns(); $('voiceChips').dataset.sig = ''; updateVoiceChips(); buildMixer(); render();
 }
 // --- modo video ---
 let vidT = null;
@@ -2263,6 +2302,10 @@ function openSettings(){
   const noteOpts = sel => { let s = ''; for (let n = 33; n <= 91; n++) s += `<option value="${n}" ${n === sel ? 'selected' : ''}>${pitchLabel(n)}</option>`; return s; };
   const W = [['par','Quintas y octavas paralelas'],['hid','Quintas y octavas directas (voces extremas)'],['cross','Cruce y superposición de voces'],['range','Notas fuera del registro cómodo'],['space','Más de una octava entre voces superiores']];
   openModal(`<h2>⚙️ Ajustes</h2>
+    <fieldset><legend>Tema</legend>
+      <label><input type="radio" name="th" value="auto" ${prefs.theme === 'auto' ? 'checked' : ''}> Automático (como la compu)</label>
+      <label><input type="radio" name="th" value="light" ${prefs.theme === 'light' ? 'checked' : ''}> Claro</label>
+      <label><input type="radio" name="th" value="dark" ${prefs.theme === 'dark' ? 'checked' : ''}> Oscuro</label></fieldset>
     <fieldset><legend>Nombres de las notas</legend>
       <label><input type="radio" name="nn" value="0" ${!prefs.latin ? 'checked' : ''}> Cifrado americano (C, Dm, G7)</label><br>
       <label><input type="radio" name="nn" value="1" ${prefs.latin ? 'checked' : ''}> Do, Re, Mi (Do, Rem, Sol7)</label></fieldset>
@@ -2271,6 +2314,7 @@ function openSettings(){
       ${song.voices.map((v, i) => `<b style="color:${vinfo(i).color}">${vinfo(i).name}</b><select data-rlo="${i}" aria-label="Nota más grave">${noteOpts(v.range[0])}</select><select data-rhi="${i}" aria-label="Nota más aguda">${noteOpts(v.range[1])}</select>`).join('')}
     </div><p class="empty">De la nota más grave a la más aguda. <button id="rReset" style="min-height:28px;padding:2px 8px">Valores típicos</button></p></fieldset>
     <div class="row"><button id="tutAgain">Ver el tutorial otra vez</button><button class="primary" data-close>Listo</button></div>`);
+  document.querySelectorAll('[name=th]').forEach(r => r.onchange = () => { prefs.theme = r.value; savePrefs(); applyTheme(); });
   document.querySelectorAll('[name=nn]').forEach(r => r.onchange = () => { prefs.latin = r.value === '1'; savePrefs(); render(); buildKeySel(); syncControls(); });
   document.querySelectorAll('[data-w]').forEach(c => c.onchange = () => { prefs.warn[c.dataset.w] = c.checked; savePrefs(); render(); });
   document.querySelectorAll('[data-rlo],[data-rhi]').forEach(s => s.onchange = () => {
@@ -2289,7 +2333,7 @@ function toast(msg){ if (state.video) return; const t = $('toast'); t.textConten
    19. ARRANQUE
    ========================================================= */
 async function init(){
-  loadPrefs();
+  loadPrefs(); applyTheme();
   buildKeySel(); buildToolbar(); wireControls(); wireSelection();
   let loaded = false;
   const m = /#a=([\w\-]+)/.exec(location.hash);
